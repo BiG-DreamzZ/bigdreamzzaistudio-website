@@ -5073,8 +5073,10 @@ body::after,.feed-grain,.now-showing-grain,.wc-grain,.loader-grain,.about-hero-g
   .hero-sub{margin:0 0 18px;}
   .hero-btns{justify-content:flex-start;}
 }
-.loader-mascot{width:88px;height:88px;border-radius:50%;margin-bottom:18px;position:relative;z-index:2;
-  box-shadow:0 0 0 1px rgba(181,123,255,0.35),0 0 46px rgba(139,23,230,0.45);animation:fadeUp 0.8s ease both;}
+/* loading screen: the logo picture itself; the typed name only shows if the picture cannot load */
+.loader-mark{width:min(72vw,300px);height:auto;position:relative;z-index:2;animation:fadeUp 0.8s ease both;}
+.loader-screen:not(.no-mark) .loader-logo,.loader-screen:not(.no-mark) .loader-sub{display:none;}
+.loader-glow{width:320px;height:320px;}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13"></script>
@@ -5085,7 +5087,7 @@ body::after,.feed-grain,.now-showing-grain,.wc-grain,.loader-grain,.about-hero-g
 <div class="loader-screen" id="loaderScreen">
   <div class="loader-grain"></div>
   <div class="loader-glow"></div>
-  <img class="loader-mascot" src="bd-mascot-head.jpg" alt="" width="88" height="88">
+  <img class="loader-mark" src="bd-loader-logo.jpg" alt="BiG-DreamzZ AI Studio" width="640" height="557" onerror="this.parentNode.classList.add('no-mark');this.parentNode.removeChild(this);">
   <div class="loader-logo">BiG&#8209;DreamzZ</div>
   <div class="loader-sub">AI Studio</div>
   <div class="loader-line"></div>
