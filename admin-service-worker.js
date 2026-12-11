@@ -1,10 +1,10 @@
-/* BiG-DreamzZ Director's Panel - Service Worker (v7, install + safe offline)
+/* BiG-DreamzZ Director's Panel - Service Worker (v8, install + safe offline)
    - Network-FIRST for the admin page so you always get the freshest panel.
    - Only falls back to the cached page when the device is truly offline.
    - NEVER caches API/data calls (Supabase, Google Sheets, Cloudinary), so
      submissions/applications/reviews always load live from the network.
    - Does NOT call clients.claim() and ignores any non-admin navigation. */
-const CACHE_VERSION = 'bigdreamzz-admin-v7';
+const CACHE_VERSION = 'bigdreamzz-admin-v8';
 const ADMIN_CACHE = CACHE_VERSION + '-shell';
 const SHELL_ASSETS = ['./admin.html', './admin-manifest.webmanifest'];
 
