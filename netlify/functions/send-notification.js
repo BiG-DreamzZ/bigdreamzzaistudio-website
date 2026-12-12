@@ -25,6 +25,12 @@
       your secret key is set and valid — without sending anything.
    ════════════════════════════════════════════════════════════════════ */
 
+// Only the signed in BD Director Panel admin may send. The panel sends its
+// Supabase login pass; this function asks Supabase who it belongs to.
+const SUPABASE_URL = "https://gxvqaylriqnjkxmsacyx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SEJ2ywrOw5YQIh5GY7pLEg_RmbeyedB"; // public key, safe here
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "hassanzubility@gmail.com").trim().toLowerCase();
+
 // Your OneSignal App ID is public and safe to keep here.
 const ONESIGNAL_APP_ID = "3a6bdaaf-54fd-4b19-9142-190a5dee459f";
 
@@ -65,6 +71,26 @@ exports.handler = async function (event) {
     return json(403, {
       error: "Forbidden — this request did not come from your own site."
     });
+  }
+
+  // 2b) Only the signed in admin. Anyone else is refused, even from your own site.
+  const bearer = (headers["authorization"] || "").replace(/^Bearer\s+/i, "").trim();
+  if (!bearer) {
+    return json(401, { error: "Sign in to the BD Director Panel to send notifications." });
+  }
+  try {
+    const who = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + bearer }
+    });
+    if (!who.ok) {
+      return json(401, { error: "Your login has expired. Sign out of the panel and sign in again." });
+    }
+    const user = await who.json();
+    if (String((user && user.email) || "").trim().toLowerCase() !== ADMIN_EMAIL) {
+      return json(403, { error: "Only the studio admin can send notifications." });
+    }
+  } catch (e) {
+    return json(502, { error: "Could not check your login: " + e.message });
   }
 
   // 3) Make sure the secret key has been set up in Netlify.
