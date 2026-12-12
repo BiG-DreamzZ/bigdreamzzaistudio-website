@@ -1394,9 +1394,7 @@ function fixWaNumber(num) {
   return clean;
 }
 
-// Admin credentials
-const ADMIN_EMAIL = 'hassanzubility@gmail.com';
-const ADMIN_PASS = 'H@ss@nzubby1';
+// Admin login is checked by Supabase (no password is stored in this file).
 
 // ══════════════════════════════════
 // SUPABASE CONFIG
@@ -1404,11 +1402,98 @@ const ADMIN_PASS = 'H@ss@nzubby1';
 const SUPABASE_URL = 'https://gxvqaylriqnjkxmsacyx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_SEJ2ywrOw5YQIh5GY7pLEg_RmbeyedB';
 
+// ══════════════════════════════════
+// SECURE LOGIN (Supabase Auth)
+// The admin signs in with Supabase. Supabase gives back a pass that expires
+// after an hour and is renewed automatically while the panel is open. Every
+// change to the database carries this pass; without it Supabase refuses.
+// ══════════════════════════════════
+var BD_SESSION_KEY = 'bd_admin_session';
+var bdSession = null;
+var bdRefreshing = null;
+function bdSaveSession(sess) {
+  bdSession = sess;
+  try {
+    if (sess) sessionStorage.setItem(BD_SESSION_KEY, JSON.stringify(sess));
+    else sessionStorage.removeItem(BD_SESSION_KEY);
+  } catch (e) {}
+}
+function bdLoadSession() {
+  try { return JSON.parse(sessionStorage.getItem(BD_SESSION_KEY) || 'null'); } catch (e) { return null; }
+}
+function bdSessionFrom(d) {
+  return { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now() + ((d.expires_in || 3600) * 1000) };
+}
+async function bdAuth(grant, body) {
+  const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=' + grant, {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  var d = {};
+  try { d = await res.json(); } catch (e) {}
+  if (!res.ok || !d.access_token) {
+    var err = new Error(d.error_description || d.msg || d.message || ('HTTP ' + res.status));
+    err.status = res.status; err.code = d.error_code || d.error || '';
+    throw err;
+  }
+  return d;
+}
+function bdRefresh() {
+  if (!bdSession || !bdSession.refresh_token) return Promise.reject(new Error('Not signed in'));
+  if (!bdRefreshing) {
+    bdRefreshing = bdAuth('refresh_token', { refresh_token: bdSession.refresh_token })
+      .then(function (d) { bdSaveSession(bdSessionFrom(d)); })
+      .finally(function () { bdRefreshing = null; });
+  }
+  return bdRefreshing;
+}
+// Make sure the pass is still fresh (renewed a minute before it runs out).
+async function bdToken() {
+  if (!bdSession) return null;
+  if (Date.now() > (bdSession.expires_at || 0) - 60000) {
+    try { await bdRefresh(); }
+    catch (e) { bdSignedOut('Your login has expired. Please sign in again.'); return null; }
+  }
+  return bdSession ? bdSession.access_token : null;
+}
+function bdAuthHeader() {
+  return { 'Authorization': 'Bearer ' + (bdSession && bdSession.access_token ? bdSession.access_token : SUPABASE_KEY) };
+}
+// Every call to the database (and the notification sender) goes through here.
+async function bdFetch(url, opts) {
+  await bdToken();
+  var o = Object.assign({}, opts || {});
+  o.headers = Object.assign({}, o.headers || {}, bdAuthHeader());
+  var res = await fetch(url, o);
+  if (res.status === 401 && bdSession) {
+    try { await bdRefresh(); }
+    catch (e) { bdSignedOut('Your login has expired. Please sign in again.'); return res; }
+    o.headers = Object.assign({}, o.headers, bdAuthHeader());
+    res = await fetch(url, o);
+  }
+  return res;
+}
+function bdSignedOut(message) {
+  bdSaveSession(null);
+  sessionStorage.removeItem('bd_admin');
+  var app = document.getElementById('adminApp');
+  var login = document.getElementById('loginScreen');
+  if (app) app.style.display = 'none';
+  if (login) login.style.display = 'flex';
+  var btn = document.getElementById('loginBtn');
+  if (btn) { btn.innerHTML = '<i class="fas fa-film"></i> Enter The Studio'; btn.disabled = false; }
+  var err = document.getElementById('loginError');
+  if (err && message) err.textContent = message;
+}
+// Keep the pass fresh while the panel stays open.
+setInterval(function () { if (bdSession) bdToken(); }, 5 * 60 * 1000);
+
 const API = {
   _h() {
     return {
       'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Authorization': 'Bearer ' + (bdSession && bdSession.access_token ? bdSession.access_token : SUPABASE_KEY),
       'Content-Type': 'application/json',
       'Prefer': 'return=representation'
     };
@@ -1417,7 +1502,7 @@ const API = {
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?select=*&order=created_at.desc', {
+      const res = await bdFetch(SUPABASE_URL + '/rest/v1/' + table + '?select=*&order=created_at.desc', {
         headers: Object.assign({}, this._h(), { 'Range': from + '-' + to, 'Prefer': 'count=exact' })
       });
       const total = parseInt((res.headers.get('Content-Range') || '0/0').split('/')[1] || '0');
@@ -1427,14 +1512,14 @@ const API = {
   },
   async get(table, id) {
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id + '&select=*', { headers: this._h() });
+      const res = await bdFetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id + '&select=*', { headers: this._h() });
       const data = await res.json();
       return { data: Array.isArray(data) ? data[0] : data };
     } catch(e) { return { data: null }; }
   },
   async create(table, d) {
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table, {
+      const res = await bdFetch(SUPABASE_URL + '/rest/v1/' + table, {
         method: 'POST',
         headers: this._h(),
         body: JSON.stringify(d)
@@ -1449,7 +1534,7 @@ const API = {
   },
   async update(table, id, d) {
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
+      const res = await bdFetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
         method: 'PATCH',
         headers: this._h(),
         body: JSON.stringify(d)
@@ -1464,7 +1549,7 @@ const API = {
   },
   async remove(table, id) {
     try {
-      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
+      const res = await bdFetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
         method: 'DELETE',
         headers: this._h()
       });
@@ -1531,7 +1616,7 @@ document.getElementById('loginPass').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') handleLogin();
 });
 
-function handleLogin() {
+async function handleLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
   const err = document.getElementById('loginError');
@@ -1539,24 +1624,37 @@ function handleLogin() {
   err.textContent = '';
 
   if (!email || !pass) { err.textContent = 'Email and password required.'; return; }
+  if (btn.disabled) return;
 
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entering Studio...';
   btn.disabled = true;
 
-  // Simple auth check
-  setTimeout(() => {
-    if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-      sessionStorage.setItem('bd_admin', 'true');
-      showAdmin();
+  try {
+    const d = await bdAuth('password', { email: email, password: pass });
+    bdSaveSession(bdSessionFrom(d));
+    sessionStorage.setItem('bd_admin', 'true');
+    document.getElementById('loginPass').value = '';
+    showAdmin();
+  } catch (e) {
+    if (e.status === 400 || e.status === 401) {
+      err.textContent = (/confirm/i.test(e.message) ? 'This account is not confirmed yet in Supabase.' : 'Invalid credentials. Access denied.');
+    } else if (e.status === 429) {
+      err.textContent = 'Too many tries. Wait a few minutes, then try again.';
     } else {
-      err.textContent = 'Invalid credentials. Access denied.';
-      btn.innerHTML = '<i class="fas fa-film"></i> Enter The Studio';
-      btn.disabled = false;
+      err.textContent = 'Could not reach the login service. Check your connection and try again.';
     }
-  }, 800);
+    btn.innerHTML = '<i class="fas fa-film"></i> Enter The Studio';
+    btn.disabled = false;
+  }
 }
 
 function handleLogout() {
+  if (bdSession && bdSession.access_token) {
+    try {
+      fetch(SUPABASE_URL + '/auth/v1/logout', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + bdSession.access_token } }).catch(function () {});
+    } catch (e) {}
+  }
+  bdSaveSession(null);
   sessionStorage.removeItem('bd_admin');
   document.getElementById('adminApp').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
@@ -1570,8 +1668,17 @@ function showAdmin() {
   loadDashboard();
 }
 
-// Auto-login if session exists
-if (sessionStorage.getItem('bd_admin') === 'true') showAdmin();
+// Opening the panel again in the same session: only with a real Supabase login.
+(function () {
+  var saved = bdLoadSession();
+  if (saved && saved.access_token && saved.refresh_token) {
+    bdSession = saved;
+    sessionStorage.setItem('bd_admin', 'true');
+    showAdmin();
+  } else {
+    sessionStorage.removeItem('bd_admin');
+  }
+})();
 
 // ══════════════════════════════════
 // NAVIGATION
@@ -2184,6 +2291,7 @@ async function loadApplications() {
       var isNew = (r.status === 'New');
       var wa = fixWaNumber(r.whatsapp);
       var sampleWork = r.service || '';
+      var sampleSafe = /^https?:\/\//i.test(String(sampleWork).trim());
       return '<div class="card ' + (isNew ? 'unread' : '') + '">' +
         '<div class="card-header">' +
           '<div class="card-name">' +
@@ -2201,7 +2309,7 @@ async function loadApplications() {
         '<div class="card-meta">' +
           '<div class="card-meta-item"><i class="fab fa-whatsapp"></i> WhatsApp <strong>' + esc(r.whatsapp || '—') + '</strong></div>' +
           '<div class="card-meta-item"><i class="fas fa-paint-brush"></i> Skill <strong>' + esc(r.industry || '—') + '</strong></div>' +
-          (sampleWork ? '<div class="card-meta-item"><i class="fas fa-link"></i> Sample <strong><a href="' + esc(sampleWork) + '" target="_blank" style="color:var(--gold);text-decoration:underline">' + esc(sampleWork).substring(0,35) + '...</a></strong></div>' : '') +
+          (sampleWork ? '<div class="card-meta-item"><i class="fas fa-link"></i> Sample <strong>' + (sampleSafe ? '<a href="' + esc(String(sampleWork).trim()) + '" target="_blank" rel="noopener noreferrer" style="color:var(--gold);text-decoration:underline">' + esc(String(sampleWork).substring(0,35)) + '...</a>' : esc(String(sampleWork).substring(0,35))) + '</strong></div>' : '') +
         '</div>' +
         (r.message ? '<div class="card-message">' + esc(r.message) + '</div>' : '') +
         '<div class="actions">' +
@@ -2432,7 +2540,7 @@ async function saveReviewScreenshot() {
   var maxRetries = 3;
   for (var attempt = 0; attempt < maxRetries; attempt++) {
     try {
-      var res = await fetch(url, {
+      var res = await bdFetch(url, {
         method: method,
         headers: API._h(),
         body: JSON.stringify(payload)
@@ -2566,7 +2674,7 @@ function formatDate(d) {
 }
 
 function esc(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // ══════════════════════════════════
@@ -2893,7 +3001,7 @@ var NOTIFY_ENDPOINT = '/.netlify/functions/send-notification';
 // Shared helper — used by both auto-send and the manual modal.
 async function notifySubscribers(title, message, url) {
   try {
-    var res = await fetch(NOTIFY_ENDPOINT, {
+    var res = await bdFetch(NOTIFY_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: title, message: message, url: url || '' })

@@ -25,6 +25,12 @@
       your secret key is set and valid — without sending anything.
    ════════════════════════════════════════════════════════════════════ */
 
+// Only the signed in BD Director Panel admin may send. The panel sends its
+// Supabase login pass; this function asks Supabase who it belongs to.
+const SUPABASE_URL = "https://gxvqaylriqnjkxmsacyx.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_SEJ2ywrOw5YQIh5GY7pLEg_RmbeyedB"; // public key, safe here
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "hassanzubility@gmail.com").trim().toLowerCase();
+
 // Your OneSignal App ID is public and safe to keep here.
 const ONESIGNAL_APP_ID = "3a6bdaaf-54fd-4b19-9142-190a5dee459f";
 
@@ -67,6 +73,26 @@ exports.handler = async function (event) {
     });
   }
 
+  // 2b) Only the signed in admin. Anyone else is refused, even from your own site.
+  const bearer = (headers["authorization"] || "").replace(/^Bearer\s+/i, "").trim();
+  if (!bearer) {
+    return json(401, { error: "Sign in to the BD Director Panel to send notifications." });
+  }
+  try {
+    const who = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + bearer }
+    });
+    if (!who.ok) {
+      return json(401, { error: "Your login has expired. Sign out of the panel and sign in again." });
+    }
+    const user = await who.json();
+    if (String((user && user.email) || "").trim().toLowerCase() !== ADMIN_EMAIL) {
+      return json(403, { error: "Only the studio admin can send notifications." });
+    }
+  } catch (e) {
+    return json(502, { error: "Could not check your login: " + e.message });
+  }
+
   // 3) Make sure the secret key has been set up in Netlify.
   const apiKey = (process.env.ONESIGNAL_API_KEY || "").trim();
   if (!apiKey) {
@@ -102,12 +128,12 @@ exports.handler = async function (event) {
 
   // 6) Send it, using the correct address + auth for the key you have.
   try {
-    const route = routeFor(apiKey);
-    const res = await fetch(route.endpoint, {
+    const { endpoint, scheme } = routeFor(apiKey);
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Authorization": route.scheme + " " + apiKey
+        "Authorization": scheme + " " + apiKey
       },
       body: JSON.stringify(payload)
     });
@@ -182,7 +208,7 @@ async function healthCheck() {
     return json(200, {
       self_test: "FAILED",
       reason: "Your secret key (ONESIGNAL_API_KEY) is NOT set in Netlify.",
-      fix: "Netlify -> Site settings -> Environment variables -> add ONESIGNAL_API_KEY -> paste your OneSignal REST API key (the one starting with os_v2_app_) -> Save -> then Deploys -> Trigger deploy."
+      fix: "Netlify → Site settings → Environment variables → add ONESIGNAL_API_KEY → paste your OneSignal REST API key (the one starting with os_v2_app_) → Save → then Deploys → Trigger deploy."
     });
   }
 
@@ -202,7 +228,7 @@ async function healthCheck() {
 
     if (res.ok) {
       return json(200, {
-        self_test: "PASSED",
+        self_test: "PASSED ✅",
         meaning: "Your secret key is set and OneSignal accepts it. Sending should work.",
         sending_to_group: SEGMENT,
         key_format: keyLooksNew ? "new (os_v2_app_)" : "legacy",
@@ -214,7 +240,7 @@ async function healthCheck() {
       self_test: "FAILED",
       reason: "OneSignal rejected your key (HTTP " + res.status + ").",
       likely_cause: res.status === 401 || res.status === 403
-        ? "The key value is wrong, or it's a key for a different app. Copy the REST API key for THIS app from OneSignal -> Settings -> Keys & IDs."
+        ? "The key value is wrong, or it's a key for a different app. Copy the REST API key for THIS app from OneSignal → Settings → Keys & IDs."
         : readError(data, res.status),
       key_format_detected: keyLooksNew ? "new (os_v2_app_)" : "legacy"
     });
