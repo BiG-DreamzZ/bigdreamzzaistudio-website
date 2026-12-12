@@ -7228,6 +7228,13 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     return m[1] + 'f_auto,q_auto,c_limit,w_' + w + '/' + m[2];
   }
   window.bdImg = bdImg;
+  // The one picture copy each film uses everywhere (card, reel, player), so once a card
+  // has shown it, the player shows it instantly from the phone instead of downloading again.
+  function bdCardImg(p) {
+    var wide = p && (p.aspect === 'landscape' || p.aspect === '16:9');
+    return bdImg(p && p.thumb, wide ? 1000 : 600);
+  }
+  window.bdCardImg = bdCardImg;
   // If a sized copy ever fails, show the original instead (never worse than before).
   window.bdImgFail = function(img) {
     var full = img.getAttribute('data-full');
@@ -7926,8 +7933,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     // Show real thumbnail if available, with fallback to gradient
     var thumbHTML = '';
     if(p.thumb){
-      var wideCard = (p.aspect==='landscape'||p.aspect==='16:9');
-      thumbHTML = '<img src="'+bdImg(p.thumb, wideCard ? 1000 : 600)+'" data-full="'+p.thumb+'" alt="" loading="lazy" decoding="async" onerror="bdImgFail(this)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">';
+      thumbHTML = '<img src="'+bdCardImg(p)+'" data-full="'+p.thumb+'" alt="" loading="lazy" decoding="async" onerror="bdImgFail(this)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">';
     }
     var catLabel = (p.cat||'').replace(/_/g,' ').toUpperCase();
     card.innerHTML=
@@ -8330,7 +8336,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     var idx = index || 0;
     var thumbStyle = '';
     if (project.thumb) {
-      thumbStyle = 'background-image:url(' + bdImg(project.thumb, isLandscape ? 800 : 500) + ');background-size:cover;background-position:center;';
+      thumbStyle = 'background-image:url(' + bdCardImg(project) + ');background-size:cover;background-position:center;';
     } else {
       thumbStyle = 'background:' + (project.clr || 'linear-gradient(160deg,#0a0a0a,#1a1a1a)') + ';';
     }
@@ -9566,7 +9572,25 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if(canvas) { var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); }
   }
 
+  // A few seconds after a film opens (so the film itself goes first), quietly fetch the
+  // small picture of the film before and after it, so a swipe shows its picture at once.
+  function bdPreloadNeighbours(p){
+    setTimeout(function(){
+      try {
+        var list = (typeof current !== 'undefined' && current.length) ? current : PROJECTS;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === p.id) {
+            [list[(i + 1) % list.length], list[(i - 1 + list.length) % list.length]].forEach(function(n){
+              if (n && n.thumb) { var im = new Image(); im.src = bdCardImg(n); }
+            });
+            break;
+          }
+        }
+      } catch (e) {}
+    }, 3000);
+  }
   function openPortrait(p) {
+    bdPreloadNeighbours(p);
     document.body.classList.add('video-playing');
     ptCurrent = p;
     // Increment view count
@@ -9577,7 +9601,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if(bg) bg.style.background = p.clr;
     var vbd = document.getElementById('ptVideoBackdrop');
     if(vbd){
-      if(p.thumb){ vbd.style.background = '#000'; vbd.style.backgroundImage = 'url("' + bdImg(p.thumb, 1080) + '")'; }
+      if(p.thumb){ vbd.style.background = '#000'; vbd.style.backgroundImage = 'url("' + bdCardImg(p) + '")'; }
       else { vbd.style.backgroundImage = 'none'; vbd.style.background = p.clr; }
     }
     var glow = document.getElementById('ptCardGlow');
@@ -9790,7 +9814,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
 
     // Also show thumbnail as background while video loads
     if(p.thumb && bg) {
-      bg.style.background = 'url(' + bdImg(p.thumb, 1080) + ') center/cover no-repeat';
+      bg.style.background = 'url(' + bdCardImg(p) + ') center/cover no-repeat';
     } else {
       if(bg) bg.style.background = p.clr;
     }
@@ -10020,6 +10044,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
   // LANDSCAPE MODAL — OPEN / CLOSE / CONTROLS
   // ══════════════════════════════════════════
   function openLandscape(p) {
+    bdPreloadNeighbours(p);
     document.body.classList.add('video-playing');
     lsCurrent = p;
     ptViews[p.id] = (ptViews[p.id] || 0) + 1;
@@ -10027,7 +10052,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
 
     var el = function(id){ return document.getElementById(id); };
     var bg = el('lsCardBg');
-    if(p.thumb && bg) { bg.style.background = 'url(' + bdImg(p.thumb, 1080) + ') center/cover no-repeat'; }
+    if(p.thumb && bg) { bg.style.background = 'url(' + bdCardImg(p) + ') center/cover no-repeat'; }
     else if(bg) { bg.style.background = p.clr; }
 
     var catLabel = (p.cat||'').replace(/_/g,' ').toUpperCase();
