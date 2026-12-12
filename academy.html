@@ -3994,6 +3994,8 @@ var MIN_BUFFER_RESUME = 1.5;
 async function loadVids(){
   try{
     var d=await sbF('/rest/v1/portfolio?published=eq.true&select=*&order=created_at.desc');
+    /* only projects ticked "Also show on Academy Landing Page" (projects saved before the tick existed still show) */
+    if(Array.isArray(d))d=d.filter(function(p){return p.show_on_academy!==false;});
     if(!Array.isArray(d)||!d.length){document.getElementById('reel1').innerHTML='<div style="padding:40px;color:var(--muted);font-family:Orbitron;font-size:.5rem">No videos yet</div>';return}
     PROJECTS=d.map(function(p){
       /* trim only — stripping slashes would destroy a full Bunny address */

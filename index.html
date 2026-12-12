@@ -7489,18 +7489,25 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
 
   // ── LOAD SCREENSHOT REVIEWS FROM SUPABASE ──
   function loadTestimonialsFromAPI() {
-    sbFetch('/rest/v1/testimonials?select=*&published=eq.true&order=created_at.desc')
+    var clientReviews = sbFetch('/rest/v1/testimonials?select=*&published=eq.true&order=created_at.desc')
+    .then(function(res) { return res.json(); });
+    // Student reviews ticked "Also show on Main Website" join the client reviews.
+    // If they cannot load, the client reviews still show exactly as before.
+    var studentReviews = sbFetch('/rest/v1/student_testimonials?select=*&published=eq.true&order=created_at.desc')
     .then(function(res) { return res.json(); })
-    .then(function(data) {
+    .then(function(d) {
+      return Array.isArray(d) ? d.filter(function(s) { return s.show_on_website === true && s.screenshot_url; }) : [];
+    })
+    .catch(function() { return []; });
+    Promise.all([clientReviews, studentReviews])
+    .then(function(both) {
+      var data = both[0];
+      var students = both[1];
       var section = document.getElementById('resultsSpeakSection');
       var track = document.getElementById('resultsScrollTrack');
       var countEl = document.getElementById('resultsReviewCount');
       if (!track || !section) return;
-      if (!data || !Array.isArray(data) || data.length === 0) {
-        section.style.display = 'none';
-        return;
-      }
-      var reviews = data.filter(function(t) { return t.screenshot_url; });
+      var reviews = (Array.isArray(data) ? data : []).filter(function(t) { return t.screenshot_url; }).concat(students);
       if (reviews.length === 0) {
         section.style.display = 'none';
         return;

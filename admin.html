@@ -22,6 +22,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BD Director Panel">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://big-dreamzz-ai-studio.netlify.app/admin.html">
+<meta property="og:title" content="BD Director Panel">
+<meta property="og:description" content="BiG-DreamzZ AI Studio">
+<meta property="og:image" content="https://big-dreamzz-ai-studio.netlify.app/bd-director-og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="BiG-DreamzZ AI Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BD Director Panel">
+<meta name="twitter:image" content="https://big-dreamzz-ai-studio.netlify.app/bd-director-og.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet">
 <style>
@@ -41,7 +53,7 @@
   --navy:#0C0A12;
   --radius:12px;--radius-sm:8px;--radius-lg:16px;
 }
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior-y:none}
 body{background:var(--dark);color:var(--text);font-family:'Montserrat',system-ui,sans-serif;font-size:14.1px}
 
 /* FILM GRAIN */
@@ -1443,16 +1455,27 @@ const API = {
         body: JSON.stringify(d)
       });
       const data = await res.json();
+      if (!res.ok) {
+        console.error('[BiG-DreamzZ] Supabase update error:', res.status, data);
+        return { data: data, error: data.message || data.hint || ('HTTP ' + res.status) };
+      }
       return { data: Array.isArray(data) ? data[0] : data };
     } catch(e) { return { data: null, error: e.message }; }
   },
   async remove(table, id) {
     try {
-      await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/' + table + '?id=eq.' + id, {
         method: 'DELETE',
         headers: this._h()
       });
-    } catch(e) {}
+      if (!res.ok) {
+        var info = {};
+        try { info = await res.json(); } catch(x) {}
+        console.error('[BiG-DreamzZ] Supabase delete error:', res.status, info);
+        return { error: info.message || info.hint || ('HTTP ' + res.status) };
+      }
+      return {};
+    } catch(e) { return { error: e.message }; }
   }
 };
 
@@ -1560,6 +1583,7 @@ const SECTION_META = {
   submissions:  { title: 'Contact Submissions',     eyebrow: 'Inbox — Messages',        icon: 'fa-inbox' },
   applications: { title: 'Community Applications',  eyebrow: 'Creator Network',         icon: 'fa-users' },
   media:        { title: 'Client Reviews',            eyebrow: 'Screenshot Testimonials',  icon: 'fa-images' },
+  student_reviews: { title: 'Student Reviews',        eyebrow: 'Academy Students',        icon: 'fa-graduation-cap' },
 };
 
 function navigate(tab, btn) {
@@ -1639,6 +1663,24 @@ window.addEventListener('focus', function(){
   var deadzone = 28;
 
   var startY = 0;        // where the finger first touched
+  var startX = 0;        // sideways position, to ignore sideways swipes
+  var lastScroll = 0;    // when the list last moved
+  // Remember when the list last moved, so a pull right after a scroll
+  // (the list was still gliding up) is treated as scrolling, not a pull.
+  document.addEventListener('scroll', function(){ lastScroll = Date.now(); }, { passive: true, capture: true });
+
+  // True only when nothing under the finger is scrolled down, no form or
+  // menu is open, and the list has been still for a moment.
+  function genuinelyAtTop(target){
+    if (document.querySelector('.modal-bg.open')) return false;
+    var sb = document.getElementById('sidebar');
+    if (sb && sb.classList.contains('expanded') && window.innerWidth <= 768) return false;
+    if (Date.now() - lastScroll < 450) return false;
+    for (var el = target; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollTop > 0) return false;
+    }
+    return scrollTopOf(scroller()) <= 0;
+  }
   var candidate = false; // touch began while genuinely at the very top
   var pulling = false;   // a real downward pull is in progress (bar visible)
   var maxH = 0;          // furthest the bar has been pulled this gesture
@@ -1673,8 +1715,9 @@ window.addEventListener('focus', function(){
     if (sessionStorage.getItem('bd_admin') !== 'true') { candidate = false; return; }
     if (!(e.touches && e.touches.length === 1)) { candidate = false; return; }
     // Only a candidate if the real content area is sitting right at the top.
-    candidate = scrollTopOf(scroller()) <= 0;
+    candidate = genuinelyAtTop(e.target);
     startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
     pulling = false;
     maxH = 0;
   }, { passive: true });
@@ -1682,6 +1725,13 @@ window.addEventListener('focus', function(){
   document.addEventListener('touchmove', function(e){
     if (!candidate) return;
     var dy = e.touches[0].clientY - startY;
+    var dx = Math.abs(e.touches[0].clientX - startX);
+    // A sideways or slanted swipe is not a pull.
+    if (dx > 24 && dx > dy * 0.6) {
+      if (pulling) ind.style.height = '0px';
+      candidate = false; pulling = false; maxH = 0;
+      return;
+    }
 
     // Finger moved up at all (normal scrolling) OR content scrolled away from
     // the top → this is NOT a pull. Abandon for the rest of this gesture.
@@ -1945,20 +1995,32 @@ async function savePortfolio() {
     description: document.getElementById('pDesc').value.trim(),
     video_url: videoUrl,
     thumbnail_url: thumbUrl,
-    published: document.getElementById('pPublished').value === 'true'
+    published: document.getElementById('pPublished').value === 'true',
+    show_on_academy: document.getElementById('pShowAcademy').checked
   };
   if (!data.title) { showToast('Title is required', 'error'); return; }
   try {
-    if (id) {
-      await API.update('portfolio', id, data);
-    } else {
-      await API.create('portfolio', data);
-      if (data.published) {
-        notifySubscribers('New film just dropped 🎬', data.title + ' — now live on BiG-DreamzZ AI Studio.', 'https://big-dreamzz-ai-studio.netlify.app/');
-      }
+    var saveRes = id ? await API.update('portfolio', id, data) : await API.create('portfolio', data);
+    // If the Supabase table has no show_on_academy column yet, save everything
+    // else exactly as before, and say what the Academy tick needs.
+    var academyColumnMissing = false;
+    if (saveRes && saveRes.error && /show_on_academy/i.test(saveRes.error)) {
+      academyColumnMissing = true;
+      delete data.show_on_academy;
+      saveRes = id ? await API.update('portfolio', id, data) : await API.create('portfolio', data);
+    }
+    if (saveRes && saveRes.error) {
+      showToast('SAVE FAILED: ' + saveRes.error + ' Nothing was saved. Your form is still open, try again.', 'error');
+      return;
+    }
+    if (!id && data.published) {
+      notifySubscribers('New film just dropped 🎬', data.title + ' — now live on BiG-DreamzZ AI Studio.', 'https://big-dreamzz-ai-studio.netlify.app/');
     }
     closeModal('portfolioModal');
     showToast(id ? 'Project updated!' : 'Project added!', 'success');
+    if (academyColumnMissing) {
+      setTimeout(function(){ showToast('Saved. The Academy tick box needs its one time Supabase setup before it can take effect.', 'error'); }, 2600);
+    }
     portfolioCache = {};
     loadPortfolio(); loadDashboard();
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
@@ -1967,7 +2029,8 @@ async function savePortfolio() {
 async function deletePortfolio(id) {
   if (!confirm('Delete this portfolio item?')) return;
   try {
-    await API.remove('portfolio', id);
+    var delRes = await API.remove('portfolio', id);
+    if (delRes && delRes.error) { showToast('DELETE FAILED: ' + delRes.error, 'error'); return; }
     showToast('Project deleted', 'success');
     portfolioCache = {};
     loadPortfolio(); loadDashboard();
@@ -2042,10 +2105,10 @@ async function saveTestimonial() {
   if (!data.name) { showToast('Name is required', 'error'); return; }
   if (!data.quote && !data.screenshot_url) { showToast('Either quote or screenshot URL is required', 'error'); return; }
   try {
-    if (id) {
-      await API.update('testimonials', id, data);
-    } else {
-      await API.create('testimonials', data);
+    var saveRes = id ? await API.update('testimonials', id, data) : await API.create('testimonials', data);
+    if (saveRes && saveRes.error) {
+      showToast('SAVE FAILED: ' + saveRes.error + ' Nothing was saved. Your form is still open, try again.', 'error');
+      return;
     }
     closeModal('testimonialModal');
     showToast(id ? 'Testimonial updated!' : 'Testimonial added!', 'success');
@@ -2056,7 +2119,8 @@ async function saveTestimonial() {
 async function deleteTestimonial(id) {
   if (!confirm('Delete this testimonial?')) return;
   try {
-    await API.remove('testimonials', id);
+    var delRes = await API.remove('testimonials', id);
+    if (delRes && delRes.error) { showToast('DELETE FAILED: ' + delRes.error, 'error'); return; }
     showToast('Testimonial deleted', 'success');
     loadTestimonials(); loadDashboard();
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
@@ -2216,6 +2280,10 @@ async function uploadToField(input, targetId, type, btnId, progressId) {
       if (targetId === 'rScreenshot') {
         document.getElementById('rScreenshotImg').src = data.secure_url;
         document.getElementById('rScreenshotPreview').style.display = 'block';
+      }
+      if (targetId === 'srScreenshot') {
+        document.getElementById('srPreviewImg').src = data.secure_url;
+        document.getElementById('srPreview').style.display = 'block';
       }
 
       setTimeout(() => { progress.style.display = 'none'; bar.style.width = '0%'; }, 1500);
@@ -2456,7 +2524,8 @@ async function loadReviews() {
 async function deleteReview(id) {
   if (!confirm('Delete this review screenshot?')) return;
   try {
-    await API.remove('testimonials', id);
+    var delRes = await API.remove('testimonials', id);
+    if (delRes && delRes.error) { showToast('DELETE FAILED: ' + delRes.error, 'error'); return; }
     showToast('Review deleted', 'success');
     loadReviews(); loadDashboard();
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
@@ -2591,11 +2660,14 @@ async function saveStudentReview() {
   if (!screenshot_url) { showToast('Please upload a screenshot first', 'error'); return; }
   try {
     var payload = { name, role, screenshot_url, featured, published, show_on_website };
+    var saveRes = editId ? await API.update('student_testimonials', editId, payload) : await API.create('student_testimonials', payload);
+    if (saveRes && saveRes.error) {
+      showToast('SAVE FAILED: ' + saveRes.error + ' Nothing was saved. Your form is still open, try again.', 'error');
+      return;
+    }
     if (editId) {
-      await API.update('student_testimonials', editId, payload);
       showToast('Student review updated!', 'success');
     } else {
-      await API.create('student_testimonials', payload);
       showToast('Student review saved!', 'success');
       if (published) {
         notifySubscribers('New student review 🎓', name + ' shared their Faceless Creator Academy experience.', 'https://big-dreamzz-ai-studio.netlify.app/academy.html');
@@ -2612,7 +2684,8 @@ async function saveStudentReview() {
 async function deleteStudentReview(id) {
   if (!confirm('Delete this student review?')) return;
   try {
-    await API.remove('student_testimonials', id);
+    var delRes = await API.remove('student_testimonials', id);
+    if (delRes && delRes.error) { showToast('DELETE FAILED: ' + delRes.error, 'error'); return; }
     showToast('Student review deleted', 'success');
     loadStudentReviews();
   } catch(e) { showToast('Error: ' + e.message, 'error'); }
