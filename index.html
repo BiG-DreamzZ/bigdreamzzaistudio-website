@@ -7219,6 +7219,23 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     return (m && m[1].indexOf('b-cdn.net') > -1) ? m[1] : BUNNY_CDN;
   }
 
+  // Thumbnails are stored as the full original upload (often 2 to 4 MB each).
+  // bdImg asks Cloudinary for a copy sized for the screen (about 30 times lighter).
+  // The stored address is never changed; only what the visitor downloads.
+  function bdImg(url, w) {
+    var s = String(url || '');
+    var m = s.match(/^(https:\/\/res\.cloudinary\.com\/[^\/]+\/image\/upload\/)(v\d+\/.+)$/);
+    if (!m) return s;
+    return m[1] + 'f_auto,q_auto,c_limit,w_' + w + '/' + m[2];
+  }
+  window.bdImg = bdImg;
+  // If a sized copy ever fails, show the original instead (never worse than before).
+  window.bdImgFail = function(img) {
+    var full = img.getAttribute('data-full');
+    if (full && img.src !== full) { img.removeAttribute('data-full'); img.src = full; }
+    else { img.style.display = 'none'; }
+  };
+
   // Auto-generate thumbnail from Bunny video ID
   function autoThumb(videoId) {
     if(!videoId) return '';
@@ -7236,6 +7253,24 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if(!clean) return '';
     return 'https://' + BUNNY_CDN + '/' + clean + '/thumbnail.jpg';
   }
+
+  // Same film address on the other Bunny library (used once, only if the first fails).
+  window.bdOtherLibrary = function(url) {
+    var a = 'vz-bfdb6f21-38a.b-cdn.net', b = 'vz-be8b1ccc-75b.b-cdn.net', s = String(url || '');
+    if (s.indexOf(a) > -1) return s.replace(a, b);
+    if (s.indexOf(b) > -1) return s.replace(b, a);
+    return '';
+  };
+  window.bdLibrarySwap = function(hls, data) {
+    if (!data || !data.fatal || hls._bdSwapped) return false;
+    if (data.details !== 'manifestLoadError' && data.details !== 'manifestLoadTimeOut' && data.details !== 'manifestParsingError') return false;
+    var cur = (data.url || (data.context && data.context.url) || hls.url || '');
+    var alt = window.bdOtherLibrary(cur);
+    if (!alt) return false;
+    hls._bdSwapped = true;
+    try { hls.loadSource(alt); } catch (e) { return false; }
+    return true;
+  };
 
   // Construct Bunny HLS streaming URL from video ID
   function bunnyStreamUrl(videoId) {
@@ -7356,15 +7391,25 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if (_autoScrolls[trackId]) cancelAnimationFrame(_autoScrolls[trackId].raf);
     var track = document.getElementById(trackId);
     if (!track) return;
-    var state = { paused: false, raf: null, speed: speed || 0.5 };
+    var state = { paused: false, raf: null, speed: speed || 0.5, onScreen: true };
     _autoScrolls[trackId] = state;
+    // A rail off screen, or on another page, does no work at all.
+    if (window.IntersectionObserver) {
+      state.onScreen = false;
+      try {
+        new IntersectionObserver(function(entries){
+          for (var i = 0; i < entries.length; i++) state.onScreen = entries[i].isIntersecting;
+        }, { rootMargin: '100px 0px' }).observe(track);
+      } catch (e) { state.onScreen = true; }
+    }
 
     // Duplicate content once for seamless loop
     var originalHTML = track.innerHTML;
     track.innerHTML = originalHTML + originalHTML;
 
     function step() {
-      if (!state.paused && track.scrollWidth > track.clientWidth) {
+      if (!state.paused && state.onScreen && !document.hidden &&
+          !document.body.classList.contains('video-playing') && track.scrollWidth > track.clientWidth) {
         // Chrome ignores scroll steps under half a pixel, so the small steps are collected and applied as whole pixels.
         state.acc = (state.acc || 0) + state.speed;
         var wholeStep = Math.floor(state.acc);
@@ -7432,7 +7477,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     var name = review.name || '';
     var role = review.role || '';
     return '<div class="rsc-card" data-review-src="' + src.replace(/"/g,'&quot;') + '" data-review-name="' + name.replace(/"/g,'&quot;') + '" data-review-role="' + role.replace(/"/g,'&quot;') + '" data-review-rating="' + rating + '">' +
-      '<img src="' + src + '" alt="Review by ' + name + '" loading="lazy">' +
+      '<img src="' + bdImg(src, 500) + '" data-full="' + src.replace(/"/g,'&quot;') + '" alt="Review by ' + name + '" loading="lazy" decoding="async" onerror="bdImgFail(this)">' +
       '<div class="rsc-card-overlay">' +
         '<div class="rsc-card-name">' + name + '</div>' +
         (role ? '<div class="rsc-card-role">' + role + '</div>' : '') +
@@ -7900,7 +7945,8 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     // Show real thumbnail if available, with fallback to gradient
     var thumbHTML = '';
     if(p.thumb){
-      thumbHTML = '<img src="'+p.thumb+'" alt="" onerror="this.style.display=\'none\'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">';
+      var wideCard = (p.aspect==='landscape'||p.aspect==='16:9');
+      thumbHTML = '<img src="'+bdImg(p.thumb, wideCard ? 1000 : 600)+'" data-full="'+p.thumb+'" alt="" loading="lazy" decoding="async" onerror="bdImgFail(this)" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;">';
     }
     var catLabel = (p.cat||'').replace(/_/g,' ').toUpperCase();
     card.innerHTML=
@@ -8001,7 +8047,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     var nsVideo = document.getElementById('nsVideo');
     if(bg) {
       if(featuredProject.thumb) {
-        bg.style.background = 'url(' + featuredProject.thumb + ') center/cover no-repeat';
+        bg.style.background = 'url(' + bdImg(featuredProject.thumb, 1080) + ') center/cover no-repeat';
       } else {
         bg.style.background = featuredProject.clr;
       }
@@ -8303,7 +8349,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     var idx = index || 0;
     var thumbStyle = '';
     if (project.thumb) {
-      thumbStyle = 'background-image:url(' + project.thumb + ');background-size:cover;background-position:center;';
+      thumbStyle = 'background-image:url(' + bdImg(project.thumb, isLandscape ? 800 : 500) + ');background-size:cover;background-position:center;';
     } else {
       thumbStyle = 'background:' + (project.clr || 'linear-gradient(160deg,#0a0a0a,#1a1a1a)') + ';';
     }
@@ -8625,7 +8671,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
   var BDS_PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>';
   function bdsThumbHTML(p){
     var bg = p.clr ? ' style="background:' + bdsEsc(p.clr) + ';"' : '';
-    var img = p.thumb ? '<img src="' + bdsEsc(p.thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.removeChild(this)">' : '';
+    var img = p.thumb ? '<img src="' + bdsEsc(bdImg(p.thumb, 240)) + '" alt="" loading="lazy" decoding="async" onerror="this.parentNode.removeChild(this)">' : '';
     return '<span class="bds-thumb' + (bdsIsWide(p) ? ' is-wide' : '') + '"' + bg + '>' + img + '</span>';
   }
   function bdsPanelOpen(){ var pn = bdsEl('bdsPanel'); return !!pn && !pn.hidden; }
@@ -9074,6 +9120,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
         mHls.loadSource(p.hls);
         mHls.attachMedia(mEl);
         mHls.on(Hls.Events.ERROR,function(ev,d){
+          if(window.bdLibrarySwap(mHls, d)) return;
           if(d && d.fatal){
             if(d.type===Hls.ErrorTypes.NETWORK_ERROR){ mHls.startLoad(); }
             else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){ mHls.recoverMediaError(); }
@@ -9550,7 +9597,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if(bg) bg.style.background = p.clr;
     var vbd = document.getElementById('ptVideoBackdrop');
     if(vbd){
-      if(p.thumb){ vbd.style.background = '#000'; vbd.style.backgroundImage = 'url("' + p.thumb + '")'; }
+      if(p.thumb){ vbd.style.background = '#000'; vbd.style.backgroundImage = 'url("' + bdImg(p.thumb, 1080) + '")'; }
       else { vbd.style.backgroundImage = 'none'; vbd.style.background = p.clr; }
     }
     var glow = document.getElementById('ptCardGlow');
@@ -9695,6 +9742,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
           });
 
           hls.on(Hls.Events.ERROR, function(event, data){
+            if(window.bdLibrarySwap(hls, data)) return;
             if(data.fatal) {
               switch(data.type) {
                 case Hls.ErrorTypes.NETWORK_ERROR:
@@ -9763,7 +9811,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
 
     // Also show thumbnail as background while video loads
     if(p.thumb && bg) {
-      bg.style.background = 'url(' + p.thumb + ') center/cover no-repeat';
+      bg.style.background = 'url(' + bdImg(p.thumb, 1080) + ') center/cover no-repeat';
     } else {
       if(bg) bg.style.background = p.clr;
     }
@@ -10000,7 +10048,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
 
     var el = function(id){ return document.getElementById(id); };
     var bg = el('lsCardBg');
-    if(p.thumb && bg) { bg.style.background = 'url(' + p.thumb + ') center/cover no-repeat'; }
+    if(p.thumb && bg) { bg.style.background = 'url(' + bdImg(p.thumb, 1080) + ') center/cover no-repeat'; }
     else if(bg) { bg.style.background = p.clr; }
 
     var catLabel = (p.cat||'').replace(/_/g,' ').toUpperCase();
@@ -10135,6 +10183,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
             }, 300);
           });
           hls.on(Hls.Events.ERROR, function(event, data){
+            if(window.bdLibrarySwap(hls, data)) return;
             if(data.fatal){
               if(data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
               else if(data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
