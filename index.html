@@ -2249,7 +2249,7 @@ body::after{content:"";position:fixed;inset:0;
 /* ═══ BRANDED VIDEO LOADER ═══ */
 .bdz-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none;}
 .bdz-loader-inner{display:flex;flex-direction:column;align-items:center;gap:10px;}
-.bdz-loader-ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,0.06);border-top:3px solid rgba(255,255,255,0.22);animation:bdzSpin 1s cubic-bezier(0.4,0,0.2,1) infinite;box-shadow:0 0 30px rgba(139,23,230,0.15),inset 0 0 15px rgba(139,23,230,0.05);}
+.bdz-loader-ring{width:64px;height:64px;border-radius:50%;border:3px solid rgba(255,255,255,0.12);border-top:3px solid #FFFFFF;animation:bdzSpin 1s cubic-bezier(0.4,0,0.2,1) infinite;box-shadow:0 0 30px rgba(139,23,230,0.15),inset 0 0 15px rgba(139,23,230,0.05);}
 .bdz-loader-text{font-family:"Montserrat",sans-serif;font-size:0.5rem;letter-spacing:0.25em;color:#FFFFFF;text-transform:uppercase;opacity:0.7;animation:bdzPulse 1.5s ease-in-out infinite;}
 @keyframes bdzSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
 @keyframes bdzPulse{0%,100%{opacity:0.5;}50%{opacity:1;text-shadow:0 0 12px rgba(139,23,230,0.5);}}
@@ -3343,6 +3343,7 @@ body.video-playing .modal-vid *,
 body.video-playing [id*="ptVideo"],
 body.video-playing [id*="lsVideo"],
 body.video-playing [id*="Loader"],
+body.video-playing [id*="Loader"] *,
 body.video-playing [id*="Progress"],
 body.video-playing [id*="PlayBar"],
 body.video-playing [id*="Thumb"]{
