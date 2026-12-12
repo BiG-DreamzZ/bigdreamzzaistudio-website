@@ -1918,10 +1918,9 @@ async function savePortfolio() {
   //  Find it in Bunny:  your library  →  API  →  CDN hostname
   // ─────────────────────────────────────────────────────────────────────
   const BUNNY_HOSTS = [
-    'vz-be8b1ccc-75b.b-cdn.net',   // BiG-DreamzZ Studio  (library 762469)
-    'vz-bfdb6f21-38a.b-cdn.net'    // BiG-DreamzZ         (original library)
+    'vz-be8b1ccc-75b.b-cdn.net'    // BiG-DreamzZ Studio  (library 762469), your only library
   ];
-  const BUNNY_CDN = BUNNY_HOSTS[BUNNY_HOSTS.length - 1];  // original, used as last resort
+  const BUNNY_CDN = BUNNY_HOSTS[0];
 
   // Ask each library in turn which one actually holds this Video ID.
   // Returns the hostname, or '' if none of them answered.
@@ -1952,13 +1951,9 @@ async function savePortfolio() {
   // A plain Video ID does not say which library it came from, so find out
   // once, here, and store the complete address. The website then never has
   // to guess, and a plain ID from ANY library works.
+  // There is only one library now, so a plain Video ID always becomes its full address there.
   if (!fullUrl && videoId) {
-    var foundHost = await findLibraryHost(videoId);
-    if (foundHost) {
-      fullUrl = 'https://' + foundHost + '/' + videoId + '/playlist.m3u8';
-    } else {
-      showToast('Could not confirm which Bunny library this video is in. Saving it the old way — please check it plays.', 'error');
-    }
+    fullUrl = 'https://' + BUNNY_CDN + '/' + videoId + '/playlist.m3u8';
   }
 
   // Determine thumbnail: custom Cloudinary > Bunny auto-generated

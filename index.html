@@ -121,8 +121,6 @@
 <!-- ═══ End OneSignal ═══ -->
 
 
-<link rel="dns-prefetch" href="//vz-bfdb6f21-38a.b-cdn.net">
-<link rel="preconnect" href="https://vz-bfdb6f21-38a.b-cdn.net" crossorigin>
 <link rel="dns-prefetch" href="//vz-be8b1ccc-75b.b-cdn.net">
 <link rel="preconnect" href="https://vz-be8b1ccc-75b.b-cdn.net" crossorigin>
 <link rel="dns-prefetch" href="//fonts.googleapis.com">
@@ -7209,7 +7207,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
   // ══════════════════════════════════
   // BUNNY STREAM CONFIG
   // ══════════════════════════════════
-  var BUNNY_CDN = 'vz-bfdb6f21-38a.b-cdn.net';
+  var BUNNY_CDN = 'vz-be8b1ccc-75b.b-cdn.net'; /* your only Bunny library: 762469 */
 
   // A video address carries its own library inside it. Pull that library's
   // hostname out of a full Bunny address so videos from ANY library keep
@@ -7254,24 +7252,6 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
     if(!clean) return '';
     return 'https://' + BUNNY_CDN + '/' + clean + '/thumbnail.jpg';
   }
-
-  // Same film address on the other Bunny library (used once, only if the first fails).
-  window.bdOtherLibrary = function(url) {
-    var a = 'vz-bfdb6f21-38a.b-cdn.net', b = 'vz-be8b1ccc-75b.b-cdn.net', s = String(url || '');
-    if (s.indexOf(a) > -1) return s.replace(a, b);
-    if (s.indexOf(b) > -1) return s.replace(b, a);
-    return '';
-  };
-  window.bdLibrarySwap = function(hls, data) {
-    if (!data || !data.fatal || hls._bdSwapped) return false;
-    if (data.details !== 'manifestLoadError' && data.details !== 'manifestLoadTimeOut' && data.details !== 'manifestParsingError') return false;
-    var cur = (data.url || (data.context && data.context.url) || hls.url || '');
-    var alt = window.bdOtherLibrary(cur);
-    if (!alt) return false;
-    hls._bdSwapped = true;
-    try { hls.loadSource(alt); } catch (e) { return false; }
-    return true;
-  };
 
   // Construct Bunny HLS streaming URL from video ID
   function bunnyStreamUrl(videoId) {
@@ -9121,7 +9101,6 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
         mHls.loadSource(p.hls);
         mHls.attachMedia(mEl);
         mHls.on(Hls.Events.ERROR,function(ev,d){
-          if(window.bdLibrarySwap(mHls, d)) return;
           if(d && d.fatal){
             if(d.type===Hls.ErrorTypes.NETWORK_ERROR){ mHls.startLoad(); }
             else if(d.type===Hls.ErrorTypes.MEDIA_ERROR){ mHls.recoverMediaError(); }
@@ -9743,7 +9722,6 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
           });
 
           hls.on(Hls.Events.ERROR, function(event, data){
-            if(window.bdLibrarySwap(hls, data)) return;
             if(data.fatal) {
               switch(data.type) {
                 case Hls.ErrorTypes.NETWORK_ERROR:
@@ -10184,7 +10162,6 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
             }, 300);
           });
           hls.on(Hls.Events.ERROR, function(event, data){
-            if(window.bdLibrarySwap(hls, data)) return;
             if(data.fatal){
               if(data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
               else if(data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
