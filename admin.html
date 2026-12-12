@@ -1346,7 +1346,10 @@ let sheetsCacheTime = 0;
 async function fetchSheets(force) {
   if (!force && sheetsCache && (Date.now() - sheetsCacheTime < 15000)) return sheetsCache;
   try {
-    var res = await fetch(SHEETS_URL, { method: 'GET', redirect: 'follow' });
+    // The sheet only answers the signed in admin: send the login pass with the request.
+    var sheetPass = await bdToken();
+    if (!sheetPass) throw new Error('Not signed in');
+    var res = await fetch(SHEETS_URL + '?token=' + encodeURIComponent(sheetPass), { method: 'GET', redirect: 'follow' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var text = await res.text();
     var json = JSON.parse(text);
