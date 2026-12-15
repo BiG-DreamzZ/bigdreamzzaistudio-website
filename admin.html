@@ -1337,6 +1337,25 @@ tbody tr:hover td{background:rgba(181,123,255,.015)}
 // ══════════════════════════════════
 const CLOUDINARY_NAME = 'dbfn9stf1';
 const CLOUDINARY_PRESET = 'bigdreamzz_uploads';
+// Uploads are signed: the panel asks your own Netlify function for a one time
+// signature (only after checking your login), so strangers cannot upload.
+async function bdCloudinarySign(fd) {
+  var r = await bdFetch('/.netlify/functions/cloudinary-sign', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+  });
+  var d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.signature) {
+    var err = new Error(d.error || ('Could not get upload permission (HTTP ' + r.status + ')'));
+    err.bdSign = true;
+    throw err;
+  }
+  fd.append('api_key', d.api_key);
+  fd.append('timestamp', d.timestamp);
+  fd.append('upload_preset', d.upload_preset);
+  fd.append('signature', d.signature);
+  return d.cloud_name || CLOUDINARY_NAME;
+}
 
 // Google Sheets API
 const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwxv7sEMOrUAJi0oIl8IAsrdp3HFMUfW1Xz2oGS1vymR79KVfXvyuFrM4tr_mPSw6CU/exec';
@@ -2367,13 +2386,13 @@ async function uploadToField(input, targetId, type, btnId, progressId) {
 
   const fd = new FormData();
   fd.append('file', file);
-  fd.append('upload_preset', CLOUDINARY_PRESET);
 
   try {
+    const cloudName = await bdCloudinarySign(fd);
     let pct = 10;
     const pTimer = setInterval(() => { pct = Math.min(pct + 8, 85); bar.style.width = pct + '%'; }, 300);
 
-    const res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_NAME + '/image/upload', { method: 'POST', body: fd });
+    const res = await fetch('https://api.cloudinary.com/v1_1/' + cloudName + '/image/upload', { method: 'POST', body: fd });
     const data = await res.json();
     clearInterval(pTimer);
 
@@ -2402,7 +2421,7 @@ async function uploadToField(input, targetId, type, btnId, progressId) {
   } catch (e) {
     bar.style.width = '0%';
     progress.style.display = 'none';
-    showToast('Upload error: ' + e.message + '. Check your internet connection.', 'error');
+    showToast('Upload error: ' + e.message + (e.bdSign ? '' : '. Check your internet connection.'), 'error');
   }
   btn.innerHTML = originalHTML;
   btn.style.pointerEvents = '';
@@ -2441,13 +2460,13 @@ async function uploadCustomThumb(input) {
 
   var fd = new FormData();
   fd.append('file', file);
-  fd.append('upload_preset', CLOUDINARY_PRESET);
 
   try {
+    var cloudName = await bdCloudinarySign(fd);
     var pct = 10;
     var pTimer = setInterval(function() { pct = Math.min(pct + 8, 85); bar.style.width = pct + '%'; }, 300);
 
-    var res = await fetch('https://api.cloudinary.com/v1_1/' + CLOUDINARY_NAME + '/image/upload', { method: 'POST', body: fd });
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + cloudName + '/image/upload', { method: 'POST', body: fd });
     var data = await res.json();
     clearInterval(pTimer);
 
