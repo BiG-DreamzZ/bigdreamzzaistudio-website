@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   BiG-DreamzZ AI Studio — Secure Notification Sender  (v2)
+   BiG-DreamzZ AI Studio — Secure Notification Sender  (v3)
    --------------------------------------------------------------------
    This is the ONLY thing allowed to send push notifications.
    It reads your secret OneSignal REST API Key from a Netlify
@@ -23,6 +23,16 @@
    4) Adds a SELF-TEST: open the function's link in a browser
       (a normal GET visit) and it tells you, in plain words, whether
       your secret key is set and valid — without sending anything.
+   ── WHAT CHANGED IN v3 (Dec 2026) ──
+   5) v2 sent to a group called "Subscribed Users", but this OneSignal
+      app has no group with that name (its "everyone" group is
+      "Total Subscriptions"), so OneSignal refused every message.
+      v3 asks OneSignal for the app's real group names and picks the
+      "everyone" group by itself.
+   6) OneSignal can answer "OK" but with an empty message id, which
+      means NOTHING was sent. v2 treated that as success, so the admin
+      panel said "sent". v3 reports it as a failure, with the reason.
+   7) The self-test now also shows which group will be used.
    ════════════════════════════════════════════════════════════════════ */
 
 // Only the signed in BD Director Panel admin may send. The panel sends its
@@ -34,10 +44,12 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "hassanzubility@gmail.com").trim
 // Your OneSignal App ID is public and safe to keep here.
 const ONESIGNAL_APP_ID = "3a6bdaaf-54fd-4b19-9142-190a5dee459f";
 
-// The built-in "everyone who is subscribed" group. This name exists in
-// every OneSignal app by default. Override only if you renamed it, by
-// setting an env var ONESIGNAL_SEGMENT in Netlify.
-const SEGMENT = process.env.ONESIGNAL_SEGMENT || "Subscribed Users";
+// The "everyone who is subscribed" group. Newer OneSignal apps call it
+// "Total Subscriptions"; older ones call it "Subscribed Users". The
+// function checks which one this app really has (see pickSegment).
+// To force a group, set an env var ONESIGNAL_SEGMENT in Netlify.
+const FORCED_SEGMENT = (process.env.ONESIGNAL_SEGMENT || "").trim();
+const SEGMENT_PREFERENCE = ["Total Subscriptions", "Subscribed Users"];
 
 // Optional extra web addresses you want to allow (besides your own site,
 // which is always allowed automatically). Usually you can leave this empty.
@@ -117,10 +129,14 @@ exports.handler = async function (event) {
   const url = (body.url || "https://big-dreamzz-ai-studio.netlify.app/").toString();
 
   // 5) Build the notification for OneSignal.
+  const seg = await pickSegment(apiKey);
+  if (!seg.name) {
+    return json(502, { error: seg.problem || "Could not find the 'everyone' group in OneSignal." });
+  }
   const payload = {
     app_id: ONESIGNAL_APP_ID,
     target_channel: "push",
-    included_segments: [SEGMENT],
+    included_segments: [seg.name],
     headings: { en: title },
     contents: { en: message },
     url: url
@@ -145,10 +161,20 @@ exports.handler = async function (event) {
       return json(res.status, { error: readError(data, res.status), details: data });
     }
 
-    // recipients = 0 just means nobody has subscribed yet (not an error).
+    // OneSignal's rule: an empty id means the message was NOT sent,
+    // even though the answer was "200 OK". Report it honestly.
+    if (!data.id) {
+      const reason = readError(data, res.status);
+      const plain = /not subscribed/i.test(reason)
+        ? "No one in the group '" + seg.name + "' is subscribed right now, so nothing was sent."
+        : "OneSignal did not send it: " + reason;
+      return json(502, { error: plain, details: data });
+    }
+
     return json(200, {
       ok: true,
-      id: data.id || null,
+      sent_to_group: seg.name,
+      id: data.id,
       recipients: typeof data.recipients === "number" ? data.recipients : null
     });
   } catch (e) {
@@ -227,10 +253,19 @@ async function healthCheck() {
     try { data = await res.json(); } catch (e) {}
 
     if (res.ok) {
+      const seg = await pickSegment(apiKey);
+      if (!seg.name) {
+        return json(200, {
+          self_test: "FAILED",
+          reason: "Your key works, but: " + (seg.problem || "the 'everyone' group was not found."),
+          groups_in_your_app: seg.all || []
+        });
+      }
       return json(200, {
         self_test: "PASSED ✅",
-        meaning: "Your secret key is set and OneSignal accepts it. Sending should work.",
-        sending_to_group: SEGMENT,
+        meaning: "Your secret key is set, OneSignal accepts it, and the group exists. Sending should work.",
+        sending_to_group: seg.name,
+        groups_in_your_app: seg.all || [],
         key_format: keyLooksNew ? "new (os_v2_app_)" : "legacy",
         app_name: data.name || "(unknown)"
       });
@@ -247,6 +282,40 @@ async function healthCheck() {
   } catch (e) {
     return json(200, { self_test: "FAILED", reason: "Could not reach OneSignal: " + e.message });
   }
+}
+
+// Ask OneSignal which groups ("segments") this app really has, and pick
+// the "everyone" group. Returns { name, all, problem }.
+async function pickSegment(apiKey) {
+  let all = [];
+  try {
+    const { scheme } = routeFor(apiKey);
+    const res = await fetch("https://api.onesignal.com/apps/" + ONESIGNAL_APP_ID + "/segments?limit=300", {
+      method: "GET",
+      headers: { "Authorization": scheme + " " + apiKey }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      all = (data && Array.isArray(data.segments) ? data.segments : [])
+        .map(function (s) { return String((s && s.name) || ""); })
+        .filter(Boolean);
+    }
+  } catch (e) { /* fall through to the defaults below */ }
+
+  if (FORCED_SEGMENT) {
+    if (all.length && all.indexOf(FORCED_SEGMENT) === -1) {
+      return { name: "", all: all, problem: "The group '" + FORCED_SEGMENT + "' (set in ONESIGNAL_SEGMENT) does not exist in OneSignal." };
+    }
+    return { name: FORCED_SEGMENT, all: all };
+  }
+  if (!all.length) {
+    // Could not read the list: use the name newer OneSignal apps use.
+    return { name: SEGMENT_PREFERENCE[0], all: all };
+  }
+  for (let i = 0; i < SEGMENT_PREFERENCE.length; i++) {
+    if (all.indexOf(SEGMENT_PREFERENCE[i]) !== -1) return { name: SEGMENT_PREFERENCE[i], all: all };
+  }
+  return { name: "", all: all, problem: "None of these groups exist in OneSignal: " + SEGMENT_PREFERENCE.join(", ") + "." };
 }
 
 function json(statusCode, obj) {
