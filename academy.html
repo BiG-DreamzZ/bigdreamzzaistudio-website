@@ -1377,7 +1377,6 @@ body.acx{background:#000;color:var(--white);font-size:16px;line-height:1.65;}
 .acx-label{display:inline-flex;align-items:center;gap:10px;font-size:0.72rem;font-weight:700;letter-spacing:0.26em;text-transform:uppercase;color:var(--dream-300);margin-bottom:14px;}
 .acx-label::before{content:"";width:28px;height:2px;border-radius:2px;background:var(--dream);}
 .acx-h2{font-size:clamp(1.65rem,4.6vw,2.6rem);font-weight:900;line-height:1.15;letter-spacing:-0.01em;color:#FFFFFF;margin-bottom:18px;}
-.acx-h3{font-size:clamp(1.25rem,3.4vw,1.6rem);font-weight:800;color:#FFFFFF;margin:42px 0 6px;}
 .acx-sub{font-size:1.02rem;color:var(--silver);margin-bottom:12px;}
 .acx-sub-strong{color:#FFFFFF;font-weight:700;}
 .acx-prose p{font-size:1.06rem;color:var(--silver);margin-bottom:16px;}
@@ -1559,7 +1558,67 @@ body.acx{background:#000;color:var(--white);font-size:16px;line-height:1.65;}
 .acx-f-social-label{margin-top:26px;font-size:0.72rem;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:var(--muted);}
 .acx-footer .ct-social-row{margin:14px 0 22px;}
 .acx-footer .ct-social-link{position:relative;}
-.acx-h1,.acx-h2,.acx-final-t{text-wrap:balance;}</style>
+.acx-h1,.acx-h2,.acx-final-t{text-wrap:balance;}
+.acx-sec{padding:30px 20px;}
+.acx-hero{padding-bottom:30px;}
+.acx-final{padding:44px 20px 48px;}
+.acx-footer{padding:30px 20px 26px;}
+body.has-sticky .acx-footer{padding-bottom:92px;}
+.acx-h2{margin-bottom:12px;}
+.acx-media .rev-section{padding:10px 0 2px!important;}
+.acx-media .mini-rev-section{padding:10px 0 2px!important;}
+.acx-media .studio-tease{margin-top:10px;}
+@media(min-width:768px){.acx-sec{padding:44px 32px;}
+.acx-final{padding:60px 32px 64px;}}
+.acx-div{position:relative;height:1px;width:78%;max-width:560px;margin:0 auto;overflow:hidden;
+  background:linear-gradient(90deg,transparent,rgba(181,123,255,0.35),transparent);}
+.acx-div::after{content:"";position:absolute;top:0;left:-35%;width:35%;height:1px;
+  background:linear-gradient(90deg,transparent,#DA8CF7,transparent);animation:acxLineRun 3.6s ease-in-out infinite;}
+@keyframes acxLineRun{to{left:100%;}}
+.acx-tick{position:relative;overflow:hidden;height:34px;display:flex;align-items:center;
+  background:linear-gradient(90deg,#1B0B2E,#2A0F47 50%,#1B0B2E);border-top:1px solid rgba(181,123,255,0.25);border-bottom:1px solid rgba(181,123,255,0.25);}
+.acx-tick-top{margin-top:66px;}
+.acx-tick-inner{display:flex;white-space:nowrap;animation:tickerScroll 38s linear infinite;}
+.acx-tick-item{font-size:0.66rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#FFFFFF;padding:0 18px;display:inline-flex;align-items:center;gap:9px;}
+.acx-tick-dot{width:5px;height:5px;border-radius:50%;background:#F20606;box-shadow:0 0 8px rgba(242,6,6,0.8);}
+.acx-tick-item.live{color:#7CF7A8;}
+.acx-tick-item.live .acx-tick-dot{background:#25D366;box-shadow:0 0 8px rgba(37,211,102,0.9);animation:acxBlink 1.4s ease infinite;}
+@keyframes tickerScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes acxBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.acx-hero{padding-top:34px;}
+@media(min-width:768px){.acx-tick{height:38px;}
+.acx-tick-top{margin-top:74px;}
+.acx-tick-item{font-size:0.72rem;padding:0 26px;}
+.acx-hero{padding-top:56px;}}
+.acx-count{margin:4px auto 22px;max-width:420px;text-align:center;}
+.acx-count-label{font-size:0.74rem;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:#DA8CF7;margin-bottom:10px;}
+.acx-count-boxes{display:flex;justify-content:center;gap:10px;}
+.acx-count-box{flex:1;max-width:84px;padding:12px 0 9px;border-radius:14px;border:1px solid rgba(181,123,255,0.35);
+  background:var(--d3-sheen,linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0))),linear-gradient(180deg,#221D2D,#0C0A12);
+  box-shadow:var(--d3-lift-sm,0 8px 18px -7px rgba(0,0,0,.78)),var(--d3-bevel-sm,inset 0 1px 0 rgba(255,255,255,.28));}
+.acx-count-num{display:block;font-size:1.6rem;font-weight:900;color:#FFFFFF;line-height:1;font-variant-numeric:tabular-nums;}
+.acx-count-unit{display:block;margin-top:6px;font-size:0.6rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8F8A99;}
+.acx-label{display:flex;width:fit-content;margin-left:auto;margin-right:auto;}
+.acx-h2,.acx-sub,.acx-turn{text-align:center;}
+.acx-narrow{margin-left:auto;margin-right:auto;}
+.acx-wrap{margin-left:auto;margin-right:auto;}
+.scroll-top{opacity:0!important;pointer-events:none!important;transform:translateY(12px)!important;transition:opacity .3s,transform .3s,bottom .3s!important;}
+.scroll-top.acx-up{opacity:1!important;pointer-events:auto!important;transform:none!important;}
+body.has-sticky .scroll-top{bottom:84px!important;}
+.acx-btn,.acx-btn-purple{position:relative;overflow:hidden;}
+.acx-btn::after,.acx-btn-purple::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-20deg);animation:acxShine 3.4s ease-in-out infinite;}
+@keyframes acxShine{0%{left:-60%}55%,100%{left:130%}}
+.acx-btn-lg{animation:acxBreathe 2.8s ease-in-out infinite;}
+@keyframes acxBreathe{0%,100%{filter:drop-shadow(0 0 0 rgba(242,6,6,0))}50%{filter:drop-shadow(0 0 14px rgba(242,6,6,0.6))}}
+.acx-btn-purple.acx-btn-lg{animation-name:acxBreatheP;}
+@keyframes acxBreatheP{0%,100%{filter:drop-shadow(0 0 0 rgba(139,23,230,0))}50%{filter:drop-shadow(0 0 14px rgba(181,123,255,0.65))}}
+.h-particle{background:#DA8CF7!important;box-shadow:0 0 6px rgba(218,140,247,0.9);}
+.acx-under span{white-space:nowrap;}
+.acx-plan-price s.acx-plan-was{font-size:0.5em;font-weight:700;color:#8F8A99;text-decoration-thickness:2px;margin-left:6px;vertical-align:middle;}
+.acx-plan-offer{margin:-2px 0 10px;font-size:0.8rem;font-weight:700;color:#DA8CF7;}
+.acx-sec.acx-media{padding-bottom:14px;}
+@media(min-width:768px){.acx-sec.acx-media{padding-bottom:24px;}}</style>
 <style id="acx-studio-player">.pt-modal-bg,.ls-modal-bg,.share-sheet-overlay,.copy-toast{line-height:normal;--red:#D60000;}
 .studio-reel-section{line-height:normal;}
 .vid-progress-wrap{
@@ -2184,10 +2243,13 @@ body.video-playing *,body.video-playing *::before,body.video-playing *::after{an
 body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-playing .ls-modal-bg,body.video-playing .ls-modal-bg *,body.video-playing .share-sheet-overlay,body.video-playing .share-sheet-overlay *,body.video-playing .copy-toast,body.video-playing .copy-toast *,body.video-playing .pt-modal-bg *::before,body.video-playing .pt-modal-bg *::after,body.video-playing .ls-modal-bg *::before,body.video-playing .ls-modal-bg *::after,body.video-playing .share-sheet-overlay *::before,body.video-playing .share-sheet-overlay *::after{animation-play-state:running!important;-webkit-animation-play-state:running!important;}</style>
 <style id="acx-speed">.acx-paused,.acx-paused::before,.acx-paused::after,.acx-paused *,.acx-paused *::before,.acx-paused *::after{animation-play-state:paused!important;-webkit-animation-play-state:paused!important;}
 #ptModal:not(.open) *,#ptModal:not(.open) *::before,#ptModal:not(.open) *::after,#ptModal:not(.open)::before,#ptModal:not(.open)::after,#lsModal:not(.open) *,#lsModal:not(.open) *::before,#lsModal:not(.open) *::after,#lsModal:not(.open)::before,#lsModal:not(.open)::after,#reviewLightbox:not(.open) *,#reviewLightbox:not(.open) *::before,#reviewLightbox:not(.open) *::after{animation-play-state:paused!important;-webkit-animation-play-state:paused!important;}</style>
+<style id="acx-draft-rows">.acx-media .studio-reel-section{padding-top:14px!important;padding-bottom:6px!important;}
+.acx-media .studio-reel-header{display:none!important;}</style>
 </head>
 <body class="acx">
 <div class="top-bar" id="topBar"><a href="https://big-dreamzz-ai-studio.netlify.app" class="top-logo acx-logo"><span class="logo-l1">BiG-DreamzZ</span><span class="logo-l2">Creators Academy</span></a><a href="#pricing" class="acx-btn acx-btn-sm">Join the Academy</a></div>
 
+<div class="acx-tick acx-tick-top" aria-hidden="true"><div class="acx-tick-inner"><span class="acx-tick-item live"><span class="acx-tick-dot"></span>Enrolment open</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Join today for <span data-acx-price>&#8358;22,650</span></span><span class="acx-tick-item" data-acx-offer><span class="acx-tick-dot"></span>Offer price: save &#8358;32,550</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>975 projects for 60+ brands</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Every video made with free AI tools</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Learn on your phone, your only cost is data</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>10 bonuses including CapCut Pro and Canva Pro</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Get hired by our studio</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Students earning &#8358;100K to &#8358;300K monthly</span><span class="acx-tick-item live"><span class="acx-tick-dot"></span>Enrolment open</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Join today for <span data-acx-price>&#8358;22,650</span></span><span class="acx-tick-item" data-acx-offer><span class="acx-tick-dot"></span>Offer price: save &#8358;32,550</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>975 projects for 60+ brands</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Every video made with free AI tools</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Learn on your phone, your only cost is data</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>10 bonuses including CapCut Pro and Canva Pro</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Get hired by our studio</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Students earning &#8358;100K to &#8358;300K monthly</span></div></div>
 <!-- ═══ 1. HERO ═══ -->
 <section class="acx-hero">
   <div class="hero-particles" id="heroP"></div>
@@ -2199,8 +2261,8 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
       <h1 class="acx-h1">Learn to create <span class="acx-h1-hl">cinematic AI content</span> that brands pay you for.</h1>
       <p class="acx-lead">With just your phone and free AI tools. You won't pay for a single subscription. The only thing you spend on is your data.</p>
       <p class="acx-lead acx-lead-2">This is the exact system our studio used to deliver 975 projects for over 60 brands, <strong>and now we're handing it to you.</strong></p>
-      <a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price">&#8358;22,650</span></a>
-      <div class="acx-under">Instant access &middot; Lifetime mentorship &middot; Get hired by our studio</div>
+      <a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price" data-acx-price>&#8358;22,650</span></a>
+      <div class="acx-under"><span>Instant access</span> &middot; <span>Lifetime mentorship</span> &middot; <span>Get hired by our studio</span></div>
     </div>
   </div>
   <div class="acx-proof">
@@ -2210,7 +2272,36 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     <div class="acx-proof-item"><span class="acx-proof-num">&#8358;100K to &#8358;300K</span><span class="acx-proof-lbl">Students earning monthly</span></div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
+<!-- ═══ FILMS A: CINEMA REEL (old place: right after the top) ═══ -->
+<section class="acx-sec acx-films acx-media">
+  <div class="acx-wrap">
+    <div class="acx-label rv"><span class="acx-label-ico">&#127916;</span>Our work</div>
+    <h2 class="acx-h2 rv">Every video here was made with free AI tools.</h2>
+    <p class="acx-sub rv">These are real videos our studio made for real brands, and those brands paid for them. Tap any one and watch it, then picture yourself making work like this for your own clients.</p>
+  </div>
+  <!-- STUDIO REEL — LANDSCAPE CINEMA PREVIEW (same markup as the main studio) -->
+  <div class="studio-reel-section rv">
+    <div class="studio-reel-header">
+      <div class="studio-reel-icon" style="background:linear-gradient(135deg,#221D2D,#0C0A12);border-color:rgba(255,255,255,0.14);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20M2 16h20M8 4v16M16 4v16"/></svg>
+      </div>
+      <div>
+        <div class="studio-reel-label">Cinema Reel</div>
+        <div class="studio-reel-sub">Full cinematic productions</div>
+      </div>
+    </div>
+    <div class="studio-reel-wrap">
+      <button class="reel-nav-arrow reel-nav-left" onclick="scrollTrackLeft('studioReelLandscape')" aria-label="Scroll left">&#10094;</button>
+      <div class="studio-reel-track" id="studioReelLandscape">
+        <!-- Populated dynamically from PROJECTS (landscape) -->
+      </div>
+      <button class="reel-nav-arrow reel-nav-right" onclick="scrollTrackRight('studioReelLandscape')" aria-label="Scroll right">&#10095;</button>
+    </div>
+  </div>
+</section>
+<div class="acx-div" aria-hidden="true"></div>
 <!-- ═══ 2. IS THIS YOU ═══ -->
 <section class="acx-sec acx-pain">
   <div class="acx-wrap acx-narrow">
@@ -2225,6 +2316,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     <p class="acx-turn rv">It's not your fault. Nobody showed you how. <strong>Keep reading, because that's about to change.</strong></p>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
 <!-- ═══ 3. THE STORY ═══ -->
 <section class="acx-sec acx-story">
@@ -2252,13 +2344,75 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
-<!-- ═══ 4. WATCH THE WORK ═══ -->
-<section class="acx-sec acx-films">
+<!-- ═══ STUDENT RESULTS 1 (old place: right after the story) ═══ -->
+<section class="acx-sec acx-proofsec acx-media">
+  <div class="acx-wrap acx-narrow">
+    <div class="acx-label rv"><span class="acx-label-ico">&#128176;</span>Student results</div>
+    <h2 class="acx-h2 rv">Our students are already getting paid.</h2>
+    <p class="acx-sub rv">Some of our students make <span class="acx-gold">&#8358;100,000</span> a month from this skill, some make <span class="acx-gold">&#8358;200,000</span>, and some make <span class="acx-gold">&#8358;300,000</span>. We're not promising you millions. We're giving you a skill that pays, and pays well.</p>
+    <p class="acx-sub acx-sub-strong rv">Don't take our word for it, see what they made.</p>
+  </div>
+  <div class="rev-section">
+    <div class="rsc-wrap" style="position:relative">
+      <button class="rsc-nav-arrow rsc-nav-left" onclick="scrollTrackLeft('storyRevTrack')" aria-label="Previous">&#10094;</button>
+      <div class="rsc-track" id="storyRevTrack"><div class="acx-loading">Loading student results...</div></div>
+      <button class="rsc-nav-arrow rsc-nav-right" onclick="scrollTrackRight('storyRevTrack')" aria-label="Next">&#10095;</button>
+    </div>
+  </div>
+</section>
+<div class="acx-div" aria-hidden="true"></div>
+<!-- ═══ 5. NOT YOUTUBE AUTOMATION ═══ -->
+<section class="acx-sec acx-diff">
+  <div class="acx-wrap acx-narrow">
+    <div class="acx-label rv"><span class="acx-label-ico">&#9889;</span>What makes us different</div>
+    <h2 class="acx-h2 rv">This is not YouTube automation.</h2>
+    <div class="acx-prose">
+      <p class="rv">Everywhere you turn, somebody is selling YouTube automation: upload faceless videos, wait for views and hope the money comes. <strong>That's not what we teach.</strong></p>
+      <p class="rv">We teach you how to create real videos that brands pay for. You'll learn how to write scripts that grab attention, how to direct scenes so they feel like cinema, and how to edit so nobody can look away. The kind of video a brand watches and asks only one thing: <strong>how much?</strong></p>
+      <p class="rv">You can still post on YouTube with what you learn, but this course was built for one thing, making you so good that brands pay you.</p>
+    </div>
+    <div class="acx-banner rv">
+      <span>Free AI tools, a phone and data built our studio,</span>
+      <span class="acx-banner-hl">and that's all you'll need too.</span>
+    </div>
+  </div>
+</section>
+<div class="acx-div" aria-hidden="true"></div>
+
+<!-- ═══ 6. WHAT YOU'LL LEARN ═══ -->
+<section class="acx-sec acx-learn" id="workflow">
+  <div class="acx-wrap acx-narrow">
+    <div class="acx-label rv"><span class="acx-label-ico">&#127891;</span>What you'll learn</div>
+    <h2 class="acx-h2 rv">From a blank page to a video brands pay for.</h2>
+    <p class="acx-sub rv">This is the exact workflow we use for every client, and we're holding nothing back. Tap any step to see what's inside.</p>
+    <div class="mods acx-mods">
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">01</div><div class="mc-i"><div class="mc-name">The script that grabs</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Most videos don't fail because of the visuals, they fail because of the script. You'll learn the psychology of scriptwriting: the hook that stops the scroll, the story that keeps people watching, and the ending that makes them buy. A beautiful video with a weak script still dies.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">02</div><div class="mc-i"><div class="mc-name">Choose your style</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Not every video is made the same way. If you want a voiceover video, where the visuals play while a voice tells the story, we'll show you how to create a voice so real nobody will guess it's AI. If you want a drama with characters, we'll show you how to plan the whole production from your script.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">03</div><div class="mc-i"><div class="mc-name">Characters people believe</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll create realistic characters that don't look like AI, and 2D and 3D characters that stand out. You'll learn how to give every character an identity so they look the same in every scene, and how to stop your image from spoiling every time you try to edit it. We'll also show you the free image generator we use.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">04</div><div class="mc-i"><div class="mc-name">Understanding the platforms</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Knowing the platforms is a skill on its own. We'll show you every free platform we use to create our videos, and exactly how we use each one.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">05</div><div class="mc-i"><div class="mc-name">Storyboard and prompting</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll plan every scene before you generate anything, then write prompts that get AI to give you exactly what you want, so you stop wasting your free credits.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">06</div><div class="mc-i"><div class="mc-name">Camera and directing</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Camera movement, cinematic shots, and directing your characters like a real director. Plus the method we use to create videos up to one hour long, depending on what you're shooting.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">07</div><div class="mc-i"><div class="mc-name">Editing that holds attention</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll put your clips together so the story makes sense, control the pacing and build suspense. You'll add sound effects and background sound that make every scene feel real, colour grade so every scene matches, and use music without copyright problems.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">08</div><div class="mc-i"><div class="mc-name">Our full workflow</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>How every step connects, from the first idea to the final delivery, so you can repeat it for every client.</p></div></div></div>
+      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">09</div><div class="mc-i"><div class="mc-name">Choose an industry and get paid</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Choose one industry and become the best at it, whether that's health, real estate, fashion or food. We'll show you how to position your page so brands come looking for you, how to price your work, how to reach out to brands and how to close your first deal.</p></div></div></div>
+    </div>
+    <div class="acx-card acx-math rv">
+      <div class="acx-card-kicker">Do the math</div>
+      <p>A brand pays <span class="acx-gold">&#8358;65,000</span> per video. Make six videos in a month and that's <span class="acx-gold">&#8358;390,000</span>, and your tools cost you nothing. Your only cost is data.</p>
+    </div>
+    <div class="acx-cta-row rv"><a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price" data-acx-price>&#8358;22,650</span></a></div>
+  </div>
+</section>
+<div class="acx-div" aria-hidden="true"></div>
+
+<!-- ═══ FILMS B: WHAT YOU'LL CREATE (old place: after the workflow) ═══ -->
+<section class="acx-sec acx-films acx-media">
   <div class="acx-wrap">
-    <div class="acx-label rv"><span class="acx-label-ico">&#127916;</span>Our work</div>
-    <h2 class="acx-h2 rv">Every video here was made with free AI tools.</h2>
-    <p class="acx-sub rv">These are real videos our studio made for real brands, and those brands paid for them. Tap any one and watch it, then picture yourself making work like this for your own clients.</p>
+    <div class="acx-label rv"><span class="acx-label-ico">&#127909;</span>What you'll create</div>
+    <h2 class="acx-h2 rv">This is the level of work you'll be making.</h2>
+    <p class="acx-sub rv">This is the level of content you'll produce after completing the Academy. Brands pay for this. Tap any one and watch it.</p>
   </div>
   <!-- STUDIO REEL — PORTRAIT SHORTS PREVIEW (same markup as the main studio) -->
   <div class="studio-reel-section rv">
@@ -2280,25 +2434,6 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 
-  <!-- STUDIO REEL — LANDSCAPE CINEMA PREVIEW (same markup as the main studio) -->
-  <div class="studio-reel-section rv">
-    <div class="studio-reel-header">
-      <div class="studio-reel-icon" style="background:linear-gradient(135deg,#221D2D,#0C0A12);border-color:rgba(255,255,255,0.14);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20M2 16h20M8 4v16M16 4v16"/></svg>
-      </div>
-      <div>
-        <div class="studio-reel-label">Cinema Reel</div>
-        <div class="studio-reel-sub">Full cinematic productions</div>
-      </div>
-    </div>
-    <div class="studio-reel-wrap">
-      <button class="reel-nav-arrow reel-nav-left" onclick="scrollTrackLeft('studioReelLandscape')" aria-label="Scroll left">&#10094;</button>
-      <div class="studio-reel-track" id="studioReelLandscape">
-        <!-- Populated dynamically from PROJECTS (landscape) -->
-      </div>
-      <button class="reel-nav-arrow reel-nav-right" onclick="scrollTrackRight('studioReelLandscape')" aria-label="Scroll right">&#10095;</button>
-    </div>
-  </div>
 <div class="studio-tease rv-s">
   <a href="https://big-dreamzz-ai-studio.netlify.app/" target="_blank" rel="noopener" class="studio-tease-inner" id="studioTeaseLink">
     <!-- Corner accents -->
@@ -2323,66 +2458,34 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
   <div class="studio-tease-subtext">More of the work brands paid us for</div>
 </div>
 </section>
-
-<!-- ═══ 5. NOT YOUTUBE AUTOMATION ═══ -->
-<section class="acx-sec acx-diff">
-  <div class="acx-wrap acx-narrow">
-    <div class="acx-label rv"><span class="acx-label-ico">&#9889;</span>What makes us different</div>
-    <h2 class="acx-h2 rv">This is not YouTube automation.</h2>
-    <div class="acx-prose">
-      <p class="rv">Everywhere you turn, somebody is selling YouTube automation: upload faceless videos, wait for views and hope the money comes. <strong>That's not what we teach.</strong></p>
-      <p class="rv">We teach you how to create real videos that brands pay for. You'll learn how to write scripts that grab attention, how to direct scenes so they feel like cinema, and how to edit so nobody can look away. The kind of video a brand watches and asks only one thing: <strong>how much?</strong></p>
-      <p class="rv">You can still post on YouTube with what you learn, but this course was built for one thing, making you so good that brands pay you.</p>
-    </div>
-    <div class="acx-banner rv">
-      <span>Free AI tools, a phone and data built our studio,</span>
-      <span class="acx-banner-hl">and that's all you'll need too.</span>
+<div class="acx-tick acx-tick-mid" aria-hidden="true"><div class="acx-tick-inner"><span class="acx-tick-item live"><span class="acx-tick-dot"></span>Enrolment open</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Join today for <span data-acx-price>&#8358;22,650</span></span><span class="acx-tick-item" data-acx-offer><span class="acx-tick-dot"></span>Offer price: save &#8358;32,550</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>975 projects for 60+ brands</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Every video made with free AI tools</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Learn on your phone, your only cost is data</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>10 bonuses including CapCut Pro and Canva Pro</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Get hired by our studio</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Students earning &#8358;100K to &#8358;300K monthly</span><span class="acx-tick-item live"><span class="acx-tick-dot"></span>Enrolment open</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Join today for <span data-acx-price>&#8358;22,650</span></span><span class="acx-tick-item" data-acx-offer><span class="acx-tick-dot"></span>Offer price: save &#8358;32,550</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>975 projects for 60+ brands</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Every video made with free AI tools</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Learn on your phone, your only cost is data</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>10 bonuses including CapCut Pro and Canva Pro</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Get hired by our studio</span><span class="acx-tick-item"><span class="acx-tick-dot"></span>Students earning &#8358;100K to &#8358;300K monthly</span></div></div>
+<!-- ═══ 9. BONUSES ═══ -->
+<section class="acx-sec acx-bonus">
+  <div class="acx-wrap">
+    <div class="acx-label rv"><span class="acx-label-ico">&#127873;</span>Bonuses</div>
+    <h2 class="acx-h2 rv">And that's not all. Here's everything else you get.</h2>
+    <div class="acx-bgrid">
+      <div class="acx-bcard rv"><span class="acx-bnum">1</span><span class="acx-bico">&#127916;</span><div class="acx-btitle">CapCut Pro access</div><p>Every pro feature, without paying for a subscription.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">2</span><span class="acx-bico">&#127912;</span><div class="acx-btitle">Canva Pro access</div><p>Make thumbnails, covers and posts that look premium.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">3</span><span class="acx-bico">&#129504;</span><div class="acx-btitle">Our production skill for Claude</div><p>Our full studio workflow packed into a skill you upload to Claude, so your AI follows our method every time you create. It works on Claude's free plan.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">4</span><span class="acx-bico">&#128722;</span><div class="acx-btitle">The tools marketplace</div><p>Where to find the right tool for whatever you're creating.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">5</span><span class="acx-bico">&#128736;&#65039;</span><div class="acx-btitle">Your page, revamped by us</div><p>We check your page, show you what's wrong and fix it, so brands take you seriously from the first look.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">6</span><span class="acx-bico">&#9993;&#65039;</span><div class="acx-btitle">Client outreach templates</div><p>The exact messages our studio uses to reach brands. Copy them, make them yours and send.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">7</span><span class="acx-bico">&#129309;</span><div class="acx-btitle">First deal support</div><p>A brand replied and you don't know what to say next? We'll walk you through it, from that first reply all the way to delivery.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">8</span><span class="acx-bico">&#128161;</span><div class="acx-btitle">Endless story ideas</div><p>Story ideas and prompts, so you never run out of things to create.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">9</span><span class="acx-bico">&#128101;</span><div class="acx-btitle">The creator community</div><p>People on the same journey as you, pushing you forward.</p></div>
+      <div class="acx-bcard rv"><span class="acx-bnum">10</span><span class="acx-bico">&#128260;</span><div class="acx-btitle">Lifetime mentorship and updates</div><p>AI moves fast, and we keep you ahead of it for life.</p></div>
     </div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
-<!-- ═══ 6. WHAT YOU'LL LEARN ═══ -->
-<section class="acx-sec acx-learn" id="workflow">
+<!-- ═══ CLIENT REVIEWS (old place: after the bonuses) ═══ -->
+<section class="acx-sec acx-media">
   <div class="acx-wrap acx-narrow">
-    <div class="acx-label rv"><span class="acx-label-ico">&#127891;</span>What you'll learn</div>
-    <h2 class="acx-h2 rv">From a blank page to a video brands pay for.</h2>
-    <p class="acx-sub rv">This is the exact workflow we use for every client, and we're holding nothing back. Tap any step to see what's inside.</p>
-    <div class="mods acx-mods">
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">01</div><div class="mc-i"><div class="mc-name">The script that grabs</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Most videos don't fail because of the visuals, they fail because of the script. You'll learn the psychology of scriptwriting: the hook that stops the scroll, the story that keeps people watching, and the ending that makes them buy. A beautiful video with a weak script still dies.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">02</div><div class="mc-i"><div class="mc-name">Choose your style</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Not every video is made the same way. If you want a voiceover video, where the visuals play while a voice tells the story, we'll show you how to create a voice so real nobody will guess it's AI. If you want a drama with characters, we'll show you how to plan the whole production from your script.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">03</div><div class="mc-i"><div class="mc-name">Characters people believe</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll create realistic characters that don't look like AI, and 2D and 3D characters that stand out. You'll learn how to give every character an identity so they look the same in every scene, and how to stop your image from spoiling every time you try to edit it. We'll also show you the free image generator we use.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">04</div><div class="mc-i"><div class="mc-name">Understanding the platforms</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Knowing the platforms is a skill on its own. We'll show you every free platform we use to create our videos, and exactly how we use each one.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">05</div><div class="mc-i"><div class="mc-name">Storyboard and prompting</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll plan every scene before you generate anything, then write prompts that get AI to give you exactly what you want, so you stop wasting your free credits.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">06</div><div class="mc-i"><div class="mc-name">Camera and directing</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Camera movement, cinematic shots, and directing your characters like a real director. Plus the method we use to create videos up to one hour long, depending on what you're shooting.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">07</div><div class="mc-i"><div class="mc-name">Editing that holds attention</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>You'll put your clips together so the story makes sense, control the pacing and build suspense. You'll add sound effects and background sound that make every scene feel real, colour grade so every scene matches, and use music without copyright problems.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">08</div><div class="mc-i"><div class="mc-name">Our full workflow</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>How every step connects, from the first idea to the final delivery, so you can repeat it for every client.</p></div></div></div>
-      <div class="mc rv" onclick="this.classList.toggle('open')"><div class="mc-h"><div class="mc-n">09</div><div class="mc-i"><div class="mc-name">Choose an industry and get paid</div></div><div class="mc-arr">&#9660;</div></div><div class="mc-b"><div class="mc-bi"><p>Choose one industry and become the best at it, whether that's health, real estate, fashion or food. We'll show you how to position your page so brands come looking for you, how to price your work, how to reach out to brands and how to close your first deal.</p></div></div></div>
-    </div>
-    <div class="acx-card acx-math rv">
-      <div class="acx-card-kicker">Do the math</div>
-      <p>A brand pays <span class="acx-gold">&#8358;65,000</span> per video. Make six videos in a month and that's <span class="acx-gold">&#8358;390,000</span>, and your tools cost you nothing. Your only cost is data.</p>
-    </div>
-    <div class="acx-cta-row rv"><a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price">&#8358;22,650</span></a></div>
-  </div>
-</section>
-
-<!-- ═══ 7. PROOF ═══ -->
-<section class="acx-sec acx-proofsec">
-  <div class="acx-wrap acx-narrow">
-    <div class="acx-label rv"><span class="acx-label-ico">&#128176;</span>Student results</div>
-    <h2 class="acx-h2 rv">Our students are already getting paid.</h2>
-    <p class="acx-sub rv">Some of our students make <span class="acx-gold">&#8358;100,000</span> a month from this skill, some make <span class="acx-gold">&#8358;200,000</span>, and some make <span class="acx-gold">&#8358;300,000</span>. We're not promising you millions. We're giving you a skill that pays, and pays well.</p>
-    <p class="acx-sub acx-sub-strong rv">Don't take our word for it, see what they made.</p>
-  </div>
-  <div class="rev-section">
-    <div class="rsc-wrap" style="position:relative">
-      <button class="rsc-nav-arrow rsc-nav-left" onclick="scrollTrackLeft('storyRevTrack')" aria-label="Previous">&#10094;</button>
-      <div class="rsc-track" id="storyRevTrack"><div class="acx-loading">Loading student results...</div></div>
-      <button class="rsc-nav-arrow rsc-nav-right" onclick="scrollTrackRight('storyRevTrack')" aria-label="Next">&#10095;</button>
-    </div>
-  </div>
-  <div class="acx-wrap acx-narrow">
-    <h3 class="acx-h3 rv">What brands say about us</h3>
+    <div class="acx-label rv"><span class="acx-label-ico">&#11088;</span>Client reviews</div>
+    <h2 class="acx-h2 rv">What brands say about us.</h2>
+    <p class="acx-sub rv">Real results from real clients. Swipe to see more.</p>
   </div>
   <div class="mini-rev-section">
     <div class="mini-rev-wrap">
@@ -2390,7 +2493,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 </section>
-
+<div class="acx-div" aria-hidden="true"></div>
 <!-- ═══ 8. EMPLOYMENT ═══ -->
 <section class="acx-sec acx-hire" id="creatorProgram">
   <div class="acx-wrap acx-narrow">
@@ -2419,37 +2522,44 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
-<!-- ═══ 9. BONUSES ═══ -->
-<section class="acx-sec acx-bonus">
-  <div class="acx-wrap">
-    <div class="acx-label rv"><span class="acx-label-ico">&#127873;</span>Bonuses</div>
-    <h2 class="acx-h2 rv">And that's not all. Here's everything else you get.</h2>
-    <div class="acx-bgrid">
-      <div class="acx-bcard rv"><span class="acx-bnum">1</span><span class="acx-bico">&#127916;</span><div class="acx-btitle">CapCut Pro access</div><p>Every pro feature, without paying for a subscription.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">2</span><span class="acx-bico">&#127912;</span><div class="acx-btitle">Canva Pro access</div><p>Make thumbnails, covers and posts that look premium.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">3</span><span class="acx-bico">&#129504;</span><div class="acx-btitle">Our production skill for Claude</div><p>Our full studio workflow packed into a skill you upload to Claude, so your AI follows our method every time you create. It works on Claude's free plan.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">4</span><span class="acx-bico">&#128722;</span><div class="acx-btitle">The tools marketplace</div><p>Where to find the right tool for whatever you're creating.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">5</span><span class="acx-bico">&#128736;&#65039;</span><div class="acx-btitle">Your page, revamped by us</div><p>We check your page, show you what's wrong and fix it, so brands take you seriously from the first look.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">6</span><span class="acx-bico">&#9993;&#65039;</span><div class="acx-btitle">Client outreach templates</div><p>The exact messages our studio uses to reach brands. Copy them, make them yours and send.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">7</span><span class="acx-bico">&#129309;</span><div class="acx-btitle">First deal support</div><p>A brand replied and you don't know what to say next? We'll walk you through it, from that first reply all the way to delivery.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">8</span><span class="acx-bico">&#128161;</span><div class="acx-btitle">Endless story ideas</div><p>Story ideas and prompts, so you never run out of things to create.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">9</span><span class="acx-bico">&#128101;</span><div class="acx-btitle">The creator community</div><p>People on the same journey as you, pushing you forward.</p></div>
-      <div class="acx-bcard rv"><span class="acx-bnum">10</span><span class="acx-bico">&#128260;</span><div class="acx-btitle">Lifetime mentorship and updates</div><p>AI moves fast, and we keep you ahead of it for life.</p></div>
+<!-- ═══ STUDENT RESULTS 2 (old place: after Get hired) ═══ -->
+<section class="acx-sec acx-media">
+  <div class="acx-wrap acx-narrow">
+    <div class="acx-label rv"><span class="acx-label-ico">&#127942;</span>More results</div>
+    <h2 class="acx-h2 rv">What our students created.</h2>
+    <p class="acx-sub rv">Real results from our students. Tap any one to see it in full.</p>
+  </div>
+  <div class="rev-section">
+    <div class="rsc-wrap" style="position:relative">
+      <button class="rsc-nav-arrow rsc-nav-left" onclick="scrollTrackLeft('clientRevTrack')" aria-label="Previous">&#10094;</button>
+      <div class="rsc-track" id="clientRevTrack"><div class="acx-loading">Loading student results...</div></div>
+      <button class="rsc-nav-arrow rsc-nav-right" onclick="scrollTrackRight('clientRevTrack')" aria-label="Next">&#10095;</button>
     </div>
   </div>
 </section>
-
+<div class="acx-div" aria-hidden="true"></div>
 <!-- ═══ 10. PRICING ═══ -->
 <section class="acx-sec acx-pricing" id="pricing">
   <div class="acx-wrap">
     <div class="acx-label rv"><span class="acx-label-ico">&#128179;</span>Pricing</div>
     <h2 class="acx-h2 rv">Choose how you want to learn.</h2>
+    <div class="acx-count rv" id="acxCount" data-acx-offer data-end="2027-02-15T23:59:59+01:00">
+      <div class="acx-count-label">Offer price ends in</div>
+      <div class="acx-count-boxes">
+        <div class="acx-count-box"><span class="acx-count-num" id="acxCd">00</span><span class="acx-count-unit">Days</span></div>
+        <div class="acx-count-box"><span class="acx-count-num" id="acxCh">00</span><span class="acx-count-unit">Hours</span></div>
+        <div class="acx-count-box"><span class="acx-count-num" id="acxCm">00</span><span class="acx-count-unit">Mins</span></div>
+        <div class="acx-count-box"><span class="acx-count-num" id="acxCs">00</span><span class="acx-count-unit">Secs</span></div>
+      </div>
+    </div>
     <div class="acx-plans">
       <div class="acx-plan acx-plan-main rv">
         <div class="acx-plan-badge">Most Popular</div>
         <div class="acx-plan-name">BiG-DreamzZ Creators Academy</div>
-        <div class="acx-plan-price">&#8358;22,650</div>
+        <div class="acx-plan-price"><span data-acx-price>&#8358;22,650</span> <s class="acx-plan-was" data-acx-offer>&#8358;55,200</s></div>
+        <div class="acx-plan-offer" data-acx-offer>Offer price. It goes up to &#8358;55,200 when the timer ends.</div>
         <div class="acx-plan-desc">Everything you need to become a creator brands pay.</div>
         <ul class="acx-plan-list">
           <li>The full course, from script to final edit</li>
@@ -2479,6 +2589,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     <p class="acx-pay-note rv">One payment, lifetime access. Pay with card, bank transfer, USSD or international payment.</p>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
 <!-- ═══ 11. PROMISE ═══ -->
 <section class="acx-sec acx-promise">
@@ -2491,6 +2602,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
 <!-- ═══ 12. QUESTIONS ═══ -->
 <section class="acx-sec acx-faq">
@@ -2513,6 +2625,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     </div>
   </div>
 </section>
+<div class="acx-div" aria-hidden="true"></div>
 
 <!-- ═══ 13. FINAL PUSH ═══ -->
 <section class="acx-final">
@@ -2520,7 +2633,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
     <h2 class="acx-final-t rv">Somewhere right now, a brand needs a video.</h2>
     <p class="acx-final-q rv">The only question is whether they'll find you or someone else.</p>
     <p class="acx-final-s rv">We're not promising you overnight success. We're promising that you'll be so good, brands won't be able to ignore you.</p>
-    <a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg rv">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price">&#8358;22,650</span></a>
+    <a href="https://selar.com/e3p719902c" target="_blank" rel="noopener" class="acx-btn acx-btn-lg rv">Join the Academy <span class="acx-dot-sep">&middot;</span> <span class="acx-price" data-acx-price>&#8358;22,650</span></a>
   </div>
 </section>
 
@@ -2559,7 +2672,7 @@ try{var _bdh=document.querySelector('.acx-studio-head');var _bdm=_bdh&&_bdh.styl
   <div class="sticky-cta-info">
     <div class="sticky-cta-name">Creators Academy</div>
     <div class="sticky-cta-price">
-            <span class="sticky-cta-amt">&#8358;22,650</span>
+            <span class="sticky-cta-amt" data-acx-price>&#8358;22,650</span>
       <span class="sticky-cta-badge">&bull; Lifetime access</span>
     </div>
   </div>
@@ -5054,7 +5167,7 @@ function attachMiniCardTapListeners(track){
 window.addEventListener('scroll',()=>{
   document.getElementById('topBar').classList.toggle('scrolled',window.scrollY>40);
   var sBtn=document.getElementById('scrollTopBtn');
-  if(sBtn){sBtn.classList.toggle('show',window.scrollY>600);}
+  if(sBtn){var _y=window.scrollY,_l=window._acxLastY||0;sBtn.classList.toggle('show',_y>600);if(_y<_l-8){sBtn.classList.add('acx-up');window._acxLastY=_y;}else if(_y>_l+8){sBtn.classList.remove('acx-up');window._acxLastY=_y;}if(_y<=600)sBtn.classList.remove('acx-up');}
 });
 (function(){const c=document.getElementById('heroP');for(let i=0;i<30;i++){const p=document.createElement('div');p.className='h-particle';p.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+(1+Math.random()*2)+'px;height:'+(1+Math.random()*2)+'px;animation:float '+(4+Math.random()*6)+'s ease-in-out infinite '+Math.random()*4+'s;opacity:'+(0.1+Math.random()*0.25)+';';c.appendChild(p)}})();
 (function(){const c=document.getElementById('storyParticles');if(!c)return;for(let i=0;i<12;i++){const d=document.createElement('div');d.className='sa-dot';d.style.cssText='left:'+Math.random()*100+'%;top:'+(30+Math.random()*60)+'%;animation-delay:'+Math.random()*8+'s;animation-duration:'+(6+Math.random()*6)+'s;';c.appendChild(d)}})();
@@ -5073,7 +5186,7 @@ loadPortfolioFromAPI();loadStudentRevs();loadClientRevs();
 /* STICKY CTA BAR */
 (function(){
   const bar=document.getElementById('stickyCta');
-  const hero=document.querySelector('.hero');
+  const hero=document.querySelector('.acx-hero');
   const pricing=document.getElementById('pricing');
   const btn=document.getElementById('stickyBtn');
   if(!bar||!hero||!pricing)return;
@@ -5206,11 +5319,37 @@ loadPortfolioFromAPI();loadStudentRevs();loadClientRevs();
 /* Speed: each part of the page animates only while it is on (or near) the screen. */
 (function(){
   if(!('IntersectionObserver' in window)) return;
-  var els=document.querySelectorAll('.acx-hero,.acx-sec,.acx-final,.acx-footer');
+  var els=document.querySelectorAll('.acx-hero,.acx-sec,.acx-final,.acx-footer,.acx-div,.acx-tick');
   var io=new IntersectionObserver(function(es){
     for(var i=0;i<es.length;i++){ es[i].target.classList.toggle('acx-paused', !es[i].isIntersecting); }
   },{rootMargin:'150px 0px'});
   for(var i=0;i<els.length;i++){ io.observe(els[i]); }
+})();
+</script>
+<script>
+/* Countdown to the date written on the timer (data-end). At zero it stays at zero. */
+(function(){
+  var box=document.getElementById('acxCount'); if(!box) return;
+  var end=new Date(box.getAttribute('data-end')).getTime(); if(isNaN(end)) return;
+  /* When the offer ends, the page changes by itself: the price shows the regular price everywhere,
+     and the timer, the crossed out price and the offer lines disappear. Nothing to update by hand.
+     AFTER_LINK: put the Selar link of the regular price product here if it is a different link. */
+  var AFTER_PRICE='₦55,200', NOW_LINK='https://selar.com/e3p719902c', AFTER_LINK=NOW_LINK, done=false;
+  function offerOver(){
+    if(done) return; done=true;
+    var i,p=document.querySelectorAll('[data-acx-price]'); for(i=0;i<p.length;i++) p[i].textContent=AFTER_PRICE;
+    var o=document.querySelectorAll('[data-acx-offer]'); for(i=0;i<o.length;i++) o[i].style.display='none';
+    if(AFTER_LINK!==NOW_LINK){ var a=document.querySelectorAll('a[href="'+NOW_LINK+'"]'); for(i=0;i<a.length;i++) a[i].href=AFTER_LINK; }
+  }
+  if(Date.now()>=end){ offerOver(); return; }
+  var d=document.getElementById('acxCd'),h=document.getElementById('acxCh'),m=document.getElementById('acxCm'),s=document.getElementById('acxCs');
+  function two(n){return (n<10?'0':'')+n;}
+  function tick(){
+    var left=Math.max(0,Math.floor((end-Date.now())/1000));
+    d.textContent=two(Math.floor(left/86400)); h.textContent=two(Math.floor(left%86400/3600));
+    m.textContent=two(Math.floor(left%3600/60)); s.textContent=two(left%60);
+  }
+  tick(); var timer=setInterval(function(){ tick(); if(Date.now()>=end){ clearInterval(timer); offerOver(); } },1000);
 })();
 </script>
 </body>
