@@ -22,8 +22,8 @@
 <meta property="og:url" content="https://big-dreamzz-ai-studio.netlify.app/academy.html">
 <meta property="og:title" content="BiG-DreamzZ Creators Academy">
 <meta property="og:description" content="Learn to create cinematic AI content that brands pay you for, with just your phone and free AI tools. The exact system behind 975 projects for 60+ brands.">
-<meta property="og:image" content="https://big-dreamzz-ai-studio.netlify.app/academy-og-image.jpg">
-<meta property="og:image:secure_url" content="https://big-dreamzz-ai-studio.netlify.app/academy-og-image.jpg">
+<meta property="og:image" content="https://big-dreamzz-ai-studio.netlify.app/academy-share.jpg">
+<meta property="og:image:secure_url" content="https://big-dreamzz-ai-studio.netlify.app/academy-share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,7 +33,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BiG-DreamzZ Creators Academy">
 <meta name="twitter:description" content="Learn to create cinematic AI content that brands pay you for, with just your phone and free AI tools. The exact system behind 975 projects for 60+ brands.">
-<meta name="twitter:image" content="https://big-dreamzz-ai-studio.netlify.app/academy-og-image.jpg">
+<meta name="twitter:image" content="https://big-dreamzz-ai-studio.netlify.app/academy-share.jpg">
 <meta name="twitter:image:alt" content="BiG-DreamzZ Creators Academy by BiG-DreamzZ AI Studio">
 <meta name="description" content="Learn to create cinematic AI content that brands pay you for, with just your phone and free AI tools. The exact system behind 975 projects for 60+ brands.">
 <link rel="icon" type="image/x-icon" href="bd-favicon.ico">
@@ -2573,7 +2573,8 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
       </div>
       <div class="acx-plan acx-plan-alt rv">
         <div class="acx-plan-name">Direct Access</div>
-        <div class="acx-plan-price">&#8358;100,000</div>
+        <div class="acx-plan-price"><span data-acx-dprice>&#8358;98,750</span> <s class="acx-plan-was" data-acx-offer>&#8358;197,850</s></div>
+        <div class="acx-plan-offer" data-acx-offer>Offer price. It goes up to &#8358;197,850 when the timer ends.</div>
         <div class="acx-plan-desc">If you want to learn directly with me, one on one, this is for you.</div>
         <ul class="acx-plan-list">
           <li>Everything in the Academy</li>
@@ -2583,7 +2584,7 @@ body.video-playing .pt-modal-bg,body.video-playing .pt-modal-bg *,body.video-pla
           <li>Positioning so clients find you</li>
           <li>First in line when our studio has an opening</li>
         </ul>
-        <a href="https://wa.me/2348112476420?text=Hello%2C%20I%20want%20Direct%20Access%20to%20the%20BiG-DreamzZ%20Creators%20Academy." target="_blank" rel="noopener" class="acx-btn-purple acx-btn-lg acx-btn-block">Get Direct Access</a>
+        <a href="https://selar.com/571w7b7950" target="_blank" rel="noopener" class="acx-btn-purple acx-btn-lg acx-btn-block">Get Direct Access</a>
       </div>
     </div>
     <p class="acx-pay-note rv">One payment, lifetime access. Pay with card, bank transfer, USSD or international payment.</p>
@@ -5333,11 +5334,13 @@ loadPortfolioFromAPI();loadStudentRevs();loadClientRevs();
   var end=new Date(box.getAttribute('data-end')).getTime(); if(isNaN(end)) return;
   /* When the offer ends, the page changes by itself: the price shows the regular price everywhere,
      and the timer, the crossed out price and the offer lines disappear. Nothing to update by hand.
-     AFTER_LINK: put the Selar link of the regular price product here if it is a different link. */
-  var AFTER_PRICE='₦55,200', NOW_LINK='https://selar.com/e3p719902c', AFTER_LINK=NOW_LINK, done=false;
+     AFTER_LINK: put the Selar link of the regular price product here if it is a different link.
+     D_AFTER_PRICE: the Direct Access price after the offer. */
+  var AFTER_PRICE='₦55,200', NOW_LINK='https://selar.com/e3p719902c', AFTER_LINK=NOW_LINK, D_AFTER_PRICE='₦197,850', done=false;
   function offerOver(){
     if(done) return; done=true;
     var i,p=document.querySelectorAll('[data-acx-price]'); for(i=0;i<p.length;i++) p[i].textContent=AFTER_PRICE;
+    var q=document.querySelectorAll('[data-acx-dprice]'); for(i=0;i<q.length;i++) q[i].textContent=D_AFTER_PRICE;
     var o=document.querySelectorAll('[data-acx-offer]'); for(i=0;i<o.length;i++) o[i].style.display='none';
     if(AFTER_LINK!==NOW_LINK){ var a=document.querySelectorAll('a[href="'+NOW_LINK+'"]'); for(i=0;i<a.length;i++) a[i].href=AFTER_LINK; }
   }
