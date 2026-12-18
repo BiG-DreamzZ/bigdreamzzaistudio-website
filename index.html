@@ -9699,7 +9699,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
         if(playBtn) playBtn.style.display = 'none';
 
         // Use HLS.js for .m3u8 streams (Bunny Stream) — BUFFER-AWARE PLAYBACK
-        if(p.hls && Hls.isSupported()) {
+        if(p.hls && typeof Hls !== 'undefined' && Hls.isSupported()) {
           var hls = new Hls({
             startLevel: -1,
             capLevelToPlayerSize: true,
@@ -10149,7 +10149,7 @@ var IMG = null; /* brand: the hooded figure is retired (Step 4) */
         if(loader) loader.style.display = 'flex';
         if(playBtn) playBtn.style.display = 'none';
 
-        if(p.hls && Hls.isSupported()) {
+        if(p.hls && typeof Hls !== 'undefined' && Hls.isSupported()) {
           var hls = new Hls({
             startLevel: -1, capLevelToPlayerSize: true,
             maxBufferLength: 15, maxMaxBufferLength: 30,
