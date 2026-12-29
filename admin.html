@@ -816,6 +816,24 @@ tbody tr:hover td{background:rgba(181,123,255,.015)}
 .stat-card-icon.i3d{width:56px;height:56px;border-radius:14px;opacity:1;font-size:0}
 .stat-card:hover .stat-card-icon.i3d{opacity:1;box-shadow:0 1px 2px rgba(0,0,0,.72),0 10px 20px -4px rgba(0,0,0,.85),0 20px 34px -12px rgba(139,23,230,.5),0 0 0 1.5px rgba(181,123,255,.8),inset 0 1px 0 rgba(255,255,255,.5)}
 
+
+/* Who is this from: Client or Audience */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field .who label{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;margin:0;padding:16px 10px 15px;cursor:pointer;
+  border-radius:14px;border:1px solid rgba(181,123,255,.18);border-top-color:rgba(255,255,255,.16);text-transform:none;letter-spacing:0;color:var(--text2);
+  background:linear-gradient(180deg,#1d1829,#110e19);box-shadow:0 4px 0 #07060b,0 10px 18px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s,border-color .15s}
+.who input{position:absolute!important;opacity:0;width:1px!important;height:1px!important;padding:0!important;pointer-events:none}
+.field .who label i{font-size:1.35rem;opacity:1;color:var(--gold-dim)}
+.who b{font-size:.95rem;font-weight:800;color:var(--text)}
+.who span{font-size:.74rem;line-height:1.45;font-weight:500;color:var(--text3)}
+.field .who label.on{border-color:#C9A2FF;background:linear-gradient(180deg,#8B2BE2,#5a12a0);box-shadow:0 4px 0 #35086a,0 0 24px rgba(139,23,230,.5)}
+.field .who label.on i,.who label.on b{color:#fff}
+.who label.on span{color:#ECE0FF}
+.who label:focus-within{outline:2px solid #fff;outline-offset:3px}
+.who-note{display:block;margin-top:14px;font-size:.78rem;line-height:1.5;color:var(--text2)}
+.badge.badge-from{margin-top:7px;padding-left:9px;padding-right:9px;letter-spacing:.06em}
+.badge-audience{background:#7A1FD0;color:#fff;border:1px solid #B57BFF}
+.badge-client{background:rgba(207,134,28,.14);color:#F0B65A;border:1px solid rgba(207,134,28,.4)}
 </style>
 
 <!-- ═══ OneSignal: mark THIS device as the admin (so lead alerts come only to you) ═══ -->
@@ -1245,7 +1263,15 @@ tbody tr:hover td{background:rgba(181,123,255,.015)}
   <div class="modal">
     <div class="modal-title" id="reviewModalTitle"><i class="fas fa-image" style="color:var(--gold);margin-right:8px;"></i> Upload Review Screenshot</div>
     <input type="hidden" id="reviewEditId">
-    <div class="field"><label><i class="fas fa-user"></i> Client Name *</label><input type="text" id="rName" placeholder="e.g. Mama Chioma"></div>
+    <div class="field" role="radiogroup" aria-labelledby="rFromTitle">
+      <label id="rFromTitle"><i class="fas fa-tag"></i> Who is this from? *</label>
+      <div class="who">
+        <label><input type="radio" name="rFrom" value="client" onchange="setReviewFrom(this.value)"><i class="fas fa-briefcase"></i><b>Client</b><span>A brand you made a video for</span></label>
+        <label><input type="radio" name="rFrom" value="audience" onchange="setReviewFrom(this.value)"><i class="fas fa-comments"></i><b>Audience</b><span>Comments on your video</span></label>
+      </div>
+      <small class="who-note">This is the label people see on your links page.</small>
+    </div>
+    <div class="field"><label><i class="fas fa-user"></i> Name *</label><input type="text" id="rName" placeholder="e.g. Mama Chioma"></div>
     <div class="field"><label><i class="fas fa-briefcase"></i> Role / Business</label><input type="text" id="rRole" placeholder="e.g. Business Owner, Lagos"></div>
     <div class="field">
       <label><i class="fas fa-camera"></i> Screenshot Image</label>
@@ -1266,7 +1292,7 @@ tbody tr:hover td{background:rgba(181,123,255,.015)}
         <input type="checkbox" id="rShowOnLanding" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer;">
         <span style="font-family:Montserrat,sans-serif;font-size:0.48rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);">Also show on Academy Landing Page</span>
       </label>
-      <small style="color:var(--text3);font-size:11px;display:block;margin-top:6px;padding-left:28px;">When checked, this client review will also appear on the Faceless Creator Academy landing page.</small>
+      <small style="color:var(--text3);font-size:11px;display:block;margin-top:6px;padding-left:28px;">When checked, this review will also appear on the Faceless Creator Academy landing page.</small>
     </div>
     <div class="field"><label><i class="fas fa-toggle-on"></i> Status</label>
       <select id="rPublished">
@@ -1520,7 +1546,7 @@ const API = {
       'Prefer': 'return=representation'
     };
   },
-  async list(table, page = 1, limit = 100) {
+  async list(table, page = 1, limit = 1000) {
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     try {
@@ -1996,7 +2022,7 @@ function openPortfolioModal() {
   document.getElementById('pThumb').value = '';
   document.getElementById('pCategory').value = 'brand_film';
   document.getElementById('pAspect').value = 'portrait';
-  document.getElementById('pPublished').value = 'false';
+  document.getElementById('pPublished').value = 'true';
   document.getElementById('pShowAcademy').checked = true;
   // Reset custom thumbnail UI
   var thumbPreview = document.getElementById('thumbPreview');
@@ -2495,12 +2521,13 @@ function openReviewUpload() {
   document.getElementById('reviewModalTitle').innerHTML = '<i class="fas fa-image" style="color:var(--gold);margin-right:8px;"></i> Upload Review Screenshot';
   document.getElementById('reviewEditId').value = '';
   document.getElementById('rName').value = '';
+  setReviewFrom('');
   document.getElementById('rRole').value = '';
   document.getElementById('rScreenshot').value = '';
   document.getElementById('rScreenshotPreview').style.display = 'none';
   document.getElementById('rPublished').value = 'true';
   var showOnLanding = document.getElementById('rShowOnLanding');
-  if (showOnLanding) showOnLanding.checked = false;
+  if (showOnLanding) showOnLanding.checked = true;
   document.getElementById('reviewUploadModal').classList.add('open');
 }
 
@@ -2512,6 +2539,7 @@ async function editReview(id) {
     document.getElementById('reviewModalTitle').innerHTML = '<i class="fas fa-pen" style="color:var(--gold);margin-right:8px;"></i> Edit Client Review';
     document.getElementById('reviewEditId').value = r.id;
     document.getElementById('rName').value = r.name || '';
+    setReviewFrom(reviewFrom(r));
     document.getElementById('rRole').value = r.role || '';
     document.getElementById('rScreenshot').value = r.screenshot_url || '';
     document.getElementById('rPublished').value = String(r.published);
@@ -2535,7 +2563,14 @@ async function saveReviewScreenshot() {
   var role = document.getElementById('rRole').value.trim();
   var screenshot = document.getElementById('rScreenshot').value.trim();
   var published = document.getElementById('rPublished').value === 'true';
-  if (!name) { showToast('Client name is required', 'error'); return; }
+  var fromPick = document.querySelector('input[name="rFrom"]:checked');
+  if (!fromPick) {
+    showToast('Choose who this is from: Client or Audience', 'error');
+    document.getElementById('rFromTitle').scrollIntoView({ block: 'center' });
+    return;
+  }
+  var from = fromPick.value;
+  if (!name) { showToast('Name is required', 'error'); return; }
   if (!screenshot) { showToast('Upload a screenshot first', 'error'); return; }
   
   // Build payload — only fields we are sure exist
@@ -2543,7 +2578,8 @@ async function saveReviewScreenshot() {
     name: name,
     screenshot_url: screenshot,
     published: published,
-    rating: 5
+    rating: 5,
+    review_type: from
   };
   if (role) payload.role = role;
   
@@ -2559,7 +2595,8 @@ async function saveReviewScreenshot() {
     : SUPABASE_URL + '/rest/v1/testimonials';
   
   // Try to save, auto-strip any column that Supabase rejects
-  var maxRetries = 3;
+  var maxRetries = 4;
+  var labelNotSaved = false;
   for (var attempt = 0; attempt < maxRetries; attempt++) {
     try {
       var res = await bdFetch(url, {
@@ -2574,6 +2611,7 @@ async function saveReviewScreenshot() {
         // If Supabase says a column doesn't exist, remove it and retry
         var colMatch = errMsg.match(/Could not find the '(\w+)' column/i);
         if (colMatch && colMatch[1] && payload[colMatch[1]] !== undefined) {
+          if (colMatch[1] === 'review_type') labelNotSaved = true;
           delete payload[colMatch[1]];
           console.warn('[BiG-DreamzZ] Removed unknown column: ' + colMatch[1] + ', retrying...');
           continue; // retry without that column
@@ -2594,8 +2632,12 @@ async function saveReviewScreenshot() {
         }
         showToast('Review saved! (ID: ' + saved.id + ')', 'success');
         if (published) {
-          notifySubscribers('New client review ⭐', name + ' just shared their experience working with BiG-DreamzZ.', 'https://big-dreamzz-ai-studio.netlify.app/');
+          if (from === 'audience') notifySubscribers('See what people are saying 💬', 'New audience comments on our videos just landed.', 'https://big-dreamzz-ai-studio.netlify.app/');
+          else notifySubscribers('New client review ⭐', name + ' just shared their experience working with BiG-DreamzZ.', 'https://big-dreamzz-ai-studio.netlify.app/');
         }
+      }
+      if (labelNotSaved) {
+        setTimeout(function(){ showToast('Saved. The Client or Audience label needs its one time Supabase setup before it can be kept.', 'error'); }, 2600);
       }
       closeModal('reviewUploadModal');
       loadReviews();
@@ -2608,6 +2650,22 @@ async function saveReviewScreenshot() {
     }
   }
   showToast('Save failed after retries. Check Supabase table structure.', 'error');
+}
+
+// Same rule as the links page: the saved choice first, else the name decides.
+function reviewFrom(r) {
+  var t = String((r && r.review_type) || '').toLowerCase();
+  if (t === 'client' || t === 'audience') return t;
+  return /audience|viewer|\bpages?\b/i.test((r && r.name) || '') ? 'audience' : 'client';
+}
+function fromBadge(r) {
+  return reviewFrom(r) === 'audience' ? '<span class="badge badge-from badge-audience">Audience</span>' : '<span class="badge badge-from badge-client">Client</span>';
+}
+function setReviewFrom(v) {
+  document.querySelectorAll('input[name="rFrom"]').forEach(function (x) {
+    x.checked = x.value === v;
+    x.parentNode.classList.toggle('on', x.checked);
+  });
 }
 
 async function loadReviews() {
@@ -2625,12 +2683,12 @@ async function loadReviews() {
       return;
     }
     el.innerHTML = '<div class="table-wrap"><table>' +
-      '<thead><tr><th>Thumb</th><th>Client</th><th>Role / Business</th><th>Status</th><th>Academy</th><th>Actions</th></tr></thead>' +
+      '<thead><tr><th>Thumb</th><th>Name</th><th>Role / Business</th><th>Status</th><th>Academy</th><th>Actions</th></tr></thead>' +
       '<tbody>' + data.map(function(r) {
         var isOnLanding = r.show_on_landing === true;
         return '<tr>' +
           '<td>' + (r.screenshot_url ? '<img src="' + esc(r.screenshot_url) + '" class="thumb" alt="" style="width:50px;height:50px;object-fit:cover;border-radius:6px;border:1px solid rgba(181,123,255,0.15);" onerror="this.style.display=&quot;none&quot;">' : '<span style="color:var(--text4)">—</span>') + '</td>' +
-          '<td><strong style="font-family:Montserrat,sans-serif;font-weight:700;font-size:13px">' + esc(r.name || '—') + '</strong></td>' +
+          '<td><strong style="font-family:Montserrat,sans-serif;font-weight:700;font-size:13px">' + esc(r.name || '—') + '</strong><br>' + fromBadge(r) + '</td>' +
           '<td style="color:var(--text2);font-size:13px">' + esc(r.role || '—') + '</td>' +
           '<td><span class="badge ' + (r.published === true || r.published === 'true' ? 'badge-live' : 'badge-draft') + '">' + (r.published === true || r.published === 'true' ? '<i class="fas fa-circle" style="font-size:6px"></i> Live' : 'Draft') + '</span></td>' +
           '<td>' + (isOnLanding ? '<span class="badge badge-gold"><i class="fas fa-graduation-cap" style="font-size:8px"></i> Academy</span>' : '<span style="color:var(--text4);font-size:11px;font-family:Montserrat,sans-serif;letter-spacing:0.08em;">—</span>') + '</td>' +
@@ -2740,10 +2798,10 @@ function openStudentReviewUpload() {
   document.getElementById('srRole').value = '';
   document.getElementById('srScreenshot').value = '';
   document.getElementById('srFeatured').value = 'false';
-  document.getElementById('srPublished').value = 'false';
+  document.getElementById('srPublished').value = 'true';
   document.getElementById('srPreview').style.display = 'none';
   var showOnWebsite = document.getElementById('srShowOnWebsite');
-  if (showOnWebsite) showOnWebsite.checked = false;
+  if (showOnWebsite) showOnWebsite.checked = true;
   document.getElementById('studentReviewModal').classList.add('open');
 }
 
